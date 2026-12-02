@@ -1,7 +1,4 @@
-import type { Mistake } from './api'
+import type { useMistakes } from './useMistakes'
 
-export type MistakesViewProps = {
-  mistakes?: readonly Mistake[]
-  error?: string
-  loading: boolean
-}
+/** The view consumes the controller's data and callbacks. See docs/MISTAKES.md. */
+export type MistakesViewProps = ReturnType<typeof useMistakes>

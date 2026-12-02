@@ -1,0 +1,117 @@
+from typing import Annotated, Literal
+from uuid import uuid4
+
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from ..mistake_store import database, read_entries, set_topics, topic_catalog
+
+router = APIRouter(prefix="/mistakes", tags=["mistakes"])
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Status = Literal["pending", "reviewed"]
+
+
+class Changes(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    title: str | None = None
+    question: Text | None = None
+    reason: str | None = None
+    solution: Text | None = None
+    status: Status | None = None
+    topicIds: list[Text] | None = None
+    topicId: Text | None = None  # Existing single-topic clients.
+
+
+class NewMistake(Changes):
+    question: Text
+    solution: Text
+    title: str = ""
+    reason: str = ""
+    status: Status = "pending"
+    topicIds: list[Text] = Field(default_factory=list)
+
+
+class MistakeRecord(BaseModel):
+    id: str
+    title: str
+    question: str
+    solution: str
+    reason: str
+    topicIds: list[str]
+    topicId: str | None
+    status: Status
+
+
+class TopicOption(BaseModel):
+    id: str
+    title: str
+    keywords: list[str]
+
+
+def selected_topics(body, current):
+    fields = body.model_fields_set
+    if "topicIds" in fields and "topicId" in fields:
+        raise HTTPException(422, "请只提供 topicIds 或 topicId 中的一个。")
+    if "topicId" in fields:
+        topics = [body.topicId]
+    elif "topicIds" in fields:
+        topics = body.topicIds
+    else:
+        return current
+    if topics is None or None in topics:
+        raise HTTPException(422, "请使用空数组清空知识点。")
+    selected = list(dict.fromkeys(topics))
+    if set(selected) - set(current) - {t["id"] for t in topic_catalog()}:
+        raise HTTPException(422, "所选知识点已不在目录中，请刷新后重新选择。")
+    return selected
+
+
+@router.get("/topics", response_model=list[TopicOption])
+def topics():
+    return topic_catalog()
+
+
+@router.get("", response_model=list[MistakeRecord])
+def list_mistakes(topicId: str | None = None):
+    with database() as db:
+        return read_entries(db, topic_id=topicId)
+
+
+@router.post("", status_code=201, response_model=MistakeRecord)
+def create_mistake(body: NewMistake):
+    topic_ids = selected_topics(body, [])
+    entry_id = str(uuid4())
+    title = body.title or body.question.splitlines()[0][:60]
+    with database(write=True) as db:
+        db.execute("INSERT INTO mistakes VALUES (?,?,?,?,?,?)",
+                   (entry_id, title, body.question, body.reason, body.solution, body.status))
+        set_topics(db, entry_id, topic_ids)
+        return read_entries(db, entry_id=entry_id)[0]
+
+
+@router.patch("/{entry_id}", response_model=MistakeRecord)
+def update_mistake(entry_id: str, body: Changes):
+    with database(write=True) as db:
+        entries = read_entries(db, entry_id=entry_id)
+        if not entries:
+            raise HTTPException(404, "这条错题不存在。")
+        entry = entries[0]
+        changes = body.model_dump(exclude_unset=True, exclude={"topicIds", "topicId"})
+        if any(value is None for value in changes.values()):
+            raise HTTPException(422, "请提供有效的字段值。")
+        entry.update(changes)
+        entry["title"] = entry["title"] or entry["question"].splitlines()[0][:60]
+        topics = selected_topics(body, entry["topicIds"])
+        db.execute("""UPDATE mistakes SET title=:title, question=:question, reason=:reason,
+                   solution=:solution, status=:status WHERE id=:id""", entry)
+        if topics != entry["topicIds"]:
+            set_topics(db, entry_id, topics)
+        return read_entries(db, entry_id=entry_id)[0]
+
+
+@router.delete("/{entry_id}", status_code=204)
+def delete_mistake(entry_id: str):
+    with database(write=True) as db:
+        if db.execute("DELETE FROM mistakes WHERE id=?", (entry_id,)).rowcount == 0:
+            raise HTTPException(404, "这条错题不存在。")
+    return Response(status_code=204)
