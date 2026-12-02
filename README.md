@@ -14,5 +14,7 @@
 
 ## 协作开发
 
-- 从最新的 `main` 创建功能分支，例如 `feat/plot-api`。完成后发起 Pull Request（PR），至少请一位队友审查通过后再合入 `main`。
-- `main` 和多人共用的分支禁止强制推送，也不要用 rebase 改写队友正在使用的提交历史。功能分支需要同步主分支时，先运行 `git fetch origin`，再在功能分支上运行 `git merge origin/main`。
+- **页面与视效**由前端负责人维护，包括整体布局 `AppView.tsx`、各模块的 `View.tsx` 和样式。视图通过 props 读取数据和触发回调。
+- **模块功能**由函数绘图、知识导航、错题本的负责人分别维护。各自修改模块的 `index.tsx`（状态和操作）、`api.ts`（接口调用）、`mock.ts`（演示数据）及对应的 FastAPI 路由。
+- **接口变更**先对齐。新增控件时，先约定 `view-props.ts` 的数据和回调，再分别实现。修改 HTTP 字段时同步更新调用方和接口文档。
+- **分支与评审**按同一基线开展。框架合入前从 `feat/workbench-shell` 各开分支，合入后从最新 `main` 开分支。PR 由至少一位队友审查通过后合入。同步主分支用 `git fetch origin` 和 `git merge origin/main`，共享分支禁止强推或用 rebase 改写历史。
