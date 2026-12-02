@@ -1,18 +1,25 @@
 import { request } from '../../api/request'
 
+export type MistakeStatus = 'pending' | 'reviewed'
+export type MistakeTopic = { id: string; title: string; keywords: string[] }
+
 export type Mistake = {
   id: string
   title: string
-  topicId: string
   question: string
   reason: string
   solution: string
-  status: 'pending' | 'reviewed'
+  topicIds: string[]
+  topicId: string | null
+  status: MistakeStatus
 }
 
-export type MistakeInput = Omit<Mistake, 'id'>
+export type MistakeDraft = Pick<Mistake, 'title' | 'question' | 'reason' | 'solution' | 'topicIds'>
+export type MistakeInput = Pick<Mistake, 'question' | 'solution'> &
+  Partial<Pick<Mistake, 'title' | 'reason' | 'topicIds' | 'status'>> & { topicId?: string }
 
 export type MistakesApi = {
+  topics: (signal?: AbortSignal) => Promise<MistakeTopic[]>
   list: (topicId?: string, signal?: AbortSignal) => Promise<Mistake[]>
   create: (input: MistakeInput) => Promise<Mistake>
   update: (id: string, input: Partial<MistakeInput>) => Promise<Mistake>
@@ -20,6 +27,7 @@ export type MistakesApi = {
 }
 
 export const mistakesHttpApi: MistakesApi = {
+  topics: (signal) => request<MistakeTopic[]>('/mistakes/topics', { signal }),
   list: (topicId, signal) => request<Mistake[]>(topicId
     ? '/mistakes?' + new URLSearchParams({ topicId })
     : '/mistakes', { signal }),

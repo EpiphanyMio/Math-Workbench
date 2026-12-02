@@ -115,14 +115,15 @@
 
 展开某条定理下的「相关错题」时，前端用该定理的 `topicId` 调用现有的错题列表接口。例如 `GET /api/v1/mistakes?topicId=lagrange-mean-value-theorem` 返回该定理关联的错题数组。多条错题可以共享同一个 `topicId`，暂无关联错题时返回 `200` 和 `[]`。
 
-从定理处录入错题时，前端把同一个 `topicId` 填入 `POST /api/v1/mistakes` 的请求体。每条错题关联一个知识点，错题字段和增改删接口沿用下文约定。
+单知识点调用方可继续发送 `topicId`。错题本支持保存多个知识点，知识导航页面的交互由对应模块维护。
 
 ## 错题本
 
 | 方法与路径 | 请求 | 成功响应 |
 | --- | --- | --- |
 | `GET /api/v1/mistakes` | 可选查询参数 `topicId` | `200`，错题数组 |
-| `POST /api/v1/mistakes` | 除 `id` 外的全部字段 | `201`，服务端生成 ID 后的错题对象 |
+| `GET /api/v1/mistakes/topics` | 无 | `200`，从教材目录提取的 `{id,title,keywords}` 数组 |
+| `POST /api/v1/mistakes` | 必填 `question` 和 `solution`，选填 `title`、`reason`、`status`、`topicIds` | `201`，服务端生成 ID 后的错题对象 |
 | `PATCH /api/v1/mistakes/{id}` | 除 `id` 外需要更新的字段 | `200`，更新后的完整对象 |
 | `DELETE /api/v1/mistakes/{id}` | 路径中的错题 ID | `204`，空响应 |
 
@@ -130,6 +131,7 @@
 {
   "id": "mistake-1",
   "title": "分段函数在连接点是否连续？",
+  "topicIds": ["continuity"],
   "topicId": "continuity",
   "question": "判断分段函数在连接点的连续性。",
   "reason": "只计算了单侧极限。",
@@ -138,4 +140,8 @@
 }
 ```
 
-`topicId` 引用知识导航中的知识点，`status` 取 `pending`（待复习）或 `reviewed`（已复习）。创建或更新引用无效知识点时返回 `422`，更新或删除不存在的错题时返回 `404`。
+题目和答案去掉首尾空白后必须有内容。省略标题时取题目首行（最多 60 字），错因默认空字符串，状态默认 `pending`。修改时仅传变化字段。通过 `{"status":"reviewed"}` 标记已复习，传 `pending` 可改回。
+
+知识点编号取自教材目录。传 `topicIds` 替换整组关联，传空数组清空，省略则保留。单数 `topicId` 写入等价于传单元素数组，同一请求只能选一种写法。返回的 `topicId` 是首个关联或 `null`。按一个编号筛选时返回所有包含该编号的题，响应仍保留每题完整的关联数组。无效编号或缺少必填内容返回 `422`，目标错题不存在返回 `404`。
+
+推荐在本机 React 控制层计算，保存时仅提交录题人确认的编号。界面回调、公式预览和启动方法见[错题本联调说明](MISTAKES.md)。
