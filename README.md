@@ -11,3 +11,8 @@
 ## 技术路线
 
 采用前后端分离。前端使用 React，后端计划使用 Python + FastAPI，使用 uv 管理 Python 环境与依赖。
+
+## 协作开发
+
+- 从最新的 `main` 创建功能分支，例如 `feat/plot-api`。完成后发起 Pull Request（PR），至少请一位队友审查通过后再合入 `main`。
+- `main` 和多人共用的分支禁止强制推送，也不要用 rebase 改写队友正在使用的提交历史。功能分支需要同步主分支时，先运行 `git fetch origin`，再在功能分支上运行 `git merge origin/main`。
