@@ -1,0 +1,56 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172b26;
+  background: #f5f8f7;
+  line-height: 1.55;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+h1 { margin: 0 0 1.25rem; line-height: 1.2; }
+h2 { margin: 0 0 .5rem; font-size: 1.125rem; }
+:focus-visible { outline: 2px solid #1a7962; outline-offset: 3px; }
+
+.skip-link { position: fixed; top: .5rem; left: .5rem; padding: .5rem; background: white; }
+.skip-link:not(:focus) { transform: translateY(-150%); }
+
+.site-header { background: #fff; border-bottom: 1px solid #d9e4df; }
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  flex-wrap: wrap;
+  max-width: 70rem;
+  margin: auto;
+  padding: .75rem clamp(1rem, 4vw, 2rem);
+}
+.brand { font-weight: 750; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+nav a { padding: .375rem .625rem; border-radius: .375rem; text-decoration: none; }
+nav a:hover, nav a[aria-current="page"] { background: #e5f0eb; }
+.mode, .muted { color: #4a635a; }
+.mode { margin-left: auto; font-size: .875rem; }
+
+main { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2rem); }
+.module-list, .plot-form {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.panel { background: #fff; border: 1px solid #d9e4df; border-radius: .625rem; padding: 1rem; }
+.panel + .panel { margin-top: .75rem; }
+.module-list .panel { margin: 0; }
+.module-link { display: grid; gap: .5rem; text-decoration: none; }
+.module-link:hover { border-color: #1a7962; }
+summary { cursor: pointer; font-weight: 650; }
+dt { font-weight: 650; }
+dd { margin: 0 0 .75rem; }
+
+.plot-form { align-items: end; margin: 1.25rem 0; }
+label { display: grid; gap: .25rem; }
+input, button { min-height: 2.5rem; border: 1px solid #71877e; border-radius: .375rem; font: inherit; padding: .375rem .625rem; }
+input { min-width: 0; width: 100%; color: inherit; background: white; }
+button { cursor: pointer; background: #185742; color: white; }
+button:disabled { cursor: wait; opacity: .7; }
+[role="alert"] { color: #a02f2b; }

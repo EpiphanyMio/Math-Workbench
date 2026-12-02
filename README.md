@@ -16,3 +16,10 @@
 
 - 从最新的 `main` 创建功能分支，例如 `feat/plot-api`。完成后发起 Pull Request（PR），至少请一位队友审查通过后再合入 `main`。
 - `main` 和多人共用的分支禁止强制推送，也不要用 rebase 改写队友正在使用的提交历史。功能分支需要同步主分支时，先运行 `git fetch origin`，再在功能分支上运行 `git merge origin/main`。
+
+## 前端框架
+
+进入 `frontend/` 后运行 `npm ci` 和 `npm run dev`，打开终端显示的本地地址。默认使用演示数据，可直接访问函数绘图、知识导航和错题本。运行 `npm run build` 检查类型并生成构建产物。
+
+- [开发交接](docs/HANDOFF.md)
+- [前后端接口约定](docs/API.md)
