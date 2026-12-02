@@ -1,28 +1,44 @@
-import type { Mistake, MistakesApi } from './api'
+import demoTopics from '../../../../shared/mistake-topics.json'
+import type { Mistake, MistakeInput, MistakesApi } from './api'
 
-let mistakes: Mistake[] = [
-  { id: 'demo-1', title: '分段函数在连接点是否连续？', topicId: 'continuity', question: '判断分段函数在连接点的连续性。', reason: '只计算了单侧极限。', solution: '比较左右极限与连接点的函数值。', status: 'pending' },
-  { id: 'demo-2', title: '求导时漏乘内层函数的导数', topicId: 'chain-rule', question: '求复合函数的导数。', reason: '只求了外层函数的导数。', solution: '应用链式法则，乘以内层函数的导数。', status: 'reviewed' },
+function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake {
+  if (input.topicId !== undefined && input.topicIds !== undefined) throw new Error('请只提供一种知识点字段。')
+  const topicIds = [...new Set(input.topicIds ?? (input.topicId ? [input.topicId] : previous?.topicIds ?? []))]
+  if (topicIds.some(id => !demoTopics.some(t => t.id === id))) throw new Error('所选知识点不存在。')
+  const question = input.question.trim()
+  const solution = input.solution.trim()
+  if (!question || !solution) throw new Error('请填写题目和正确答案。')
+  return { id, question, solution, title: input.title?.trim() || question.split('\n')[0].slice(0, 60),
+    reason: input.reason?.trim() ?? '', status: input.status ?? 'pending', topicIds, topicId: topicIds[0] ?? null }
+}
+
+let entries: Mistake[] = [
+  makeEntry('demo-1', { title: '分段函数在连接点是否连续？', topicIds: ['continuity'],
+    question: '设 $f(x)=|x|$，判断它在零点的连续性。', reason: '只计算了单侧极限。',
+    solution: '左右极限都等于函数值 $f(0)=0$，因此在零点连续。' }),
+  makeEntry('demo-2', { title: '求导时漏乘内层函数的导数', topicIds: ['chain-rule'],
+    question: '求 $y=\\sin(x^2)$ 的导数。', reason: '漏乘了内层函数的导数。',
+    solution: '由链式法则，$y\'=2x\\cos(x^2)$。', status: 'reviewed' }),
 ]
 
 export const mistakesMockApi: MistakesApi = {
-  async list(topicId) {
-    return topicId ? mistakes.filter((entry) => entry.topicId === topicId) : mistakes
-  },
+  async topics() { return demoTopics },
+  async list(topicId) { return topicId ? entries.filter(e => e.topicIds.includes(topicId)) : [...entries] },
   async create(input) {
-    const entry = { ...input, id: crypto.randomUUID() }
-    mistakes = [entry, ...mistakes]
+    const entry = makeEntry(crypto.randomUUID(), input)
+    entries = [entry, ...entries]
     return entry
   },
-  async update(id, input) {
-    const current = mistakes.find((entry) => entry.id === id)
-    if (!current) throw new Error('这条错题不存在。')
-    const updated = { ...current, ...input }
-    mistakes = mistakes.map((entry) => entry.id === id ? updated : entry)
+  async update(id, changes) {
+    const previous = entries.find(e => e.id === id)
+    if (!previous) throw new Error('这条错题不存在。')
+    const { topicIds: _ids, topicId: _first, ...fields } = previous
+    const updated = makeEntry(id, { ...fields, ...changes }, previous)
+    entries = entries.map(e => e.id === id ? updated : e)
     return updated
   },
   async remove(id) {
-    if (!mistakes.some((entry) => entry.id === id)) throw new Error('这条错题不存在。')
-    mistakes = mistakes.filter((entry) => entry.id !== id)
+    if (!entries.some(e => e.id === id)) throw new Error('这条错题不存在。')
+    entries = entries.filter(e => e.id !== id)
   },
 }

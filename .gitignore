@@ -5,3 +5,4 @@ dist/
 .env.*.local
 .venv/
 __pycache__/
+backend/local/
