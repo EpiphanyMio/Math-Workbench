@@ -10,7 +10,7 @@
 
 ## 技术路线
 
-采用前后端分离。前端使用 React，后端计划使用 Python + FastAPI，使用 uv 管理 Python 环境与依赖。
+采用前后端分离。前端使用 React，后端使用 Python + FastAPI，用 uv 管理 Python 环境与依赖。
 
 ## 协作开发
 
@@ -20,6 +20,10 @@
 ## 前端框架
 
 进入 `frontend/` 后运行 `npm ci` 和 `npm run dev`，打开终端显示的本地地址。默认使用演示数据，可直接访问函数绘图、知识导航和错题本。运行 `npm run build` 检查类型并生成构建产物。
+
+## 后端框架
+
+进入 `backend/` 后运行 `uv sync` 安装依赖，再运行 `uv run uvicorn app.main:app --reload`，打开 `/docs` 查看接口。运行 `uv run python -m unittest discover -s tests` 执行测试。
 
 - [开发交接](docs/HANDOFF.md)
 - [前后端接口约定](docs/API.md)
