@@ -36,26 +36,86 @@
 
 ## 知识导航
 
-`GET /api/v1/knowledge/chapters` 返回按课程顺序排列的章节及其知识点。章节和知识点各有独立 ID，知识点 ID 在所有章节之间唯一，供错题本引用。
+本节为联调提案，供前后端确认。现有前端仍读取 `chapter.topics`。确认后，知识导航的类型、演示数据和页面一起改用 `chapter.sections[].topics`，并在选中小节时请求正文。
+
+### 教材目录
+
+`GET /api/v1/knowledge/chapters` 返回 `200` 和按教材顺序排列的目录数组。章包含 `sections`，节包含 `topics`。后端从 `backend/app/data/knowledge/chapters.json` 读取目录。
 
 ```json
 [
   {
-    "id": "limits",
-    "title": "极限与连续",
-    "topics": [
+    "id": "derivatives",
+    "number": "2",
+    "title": "一元函数微分学及其应用",
+    "sections": [
       {
-        "id": "continuity",
-        "title": "函数的连续性",
-        "kind": "概念",
-        "summary": "比较函数在一点的极限和该点的函数值。"
+        "id": "mean-value-theorems",
+        "number": "4",
+        "title": "微分中值定理及其应用",
+        "topics": [
+          {
+            "id": "differential-mean-value-theorems",
+            "number": "4.2",
+            "title": "微分中值定理"
+          },
+          {
+            "id": "rolle-theorem",
+            "title": "罗尔定理",
+            "kind": "定理"
+          },
+          {
+            "id": "lagrange-mean-value-theorem",
+            "title": "拉格朗日中值定理",
+            "kind": "定理"
+          }
+        ]
       }
     ]
   }
 ]
 ```
 
-`kind` 取 `概念`、`定理` 或 `例题`。暂无知识点的章节返回空 `topics`。
+- 章、节、条目均有稳定的字符串 `id` 和 `title`。节 ID 和条目 ID 各自在整套目录内唯一。`number` 用字符串保存教材展示编号，无编号时可省略。
+- 条目的 `kind` 和 `summary` 可省略。提供 `kind` 时取 `概念`、`定理` 或 `例题`。暂无子项时，`sections` 或 `topics` 返回 `[]`。
+- 错题本的 `topicId` 引用 `topics[].id`。迁移目录时保留已经被引用的 ID，例如 `continuity` 和 `chain-rule`。
+- 每个可关联错题的定理在所属小节中有一个独立的条目，`kind` 为 `定理`。同一节的多个定理各用自己的 ID。
+
+### 小节定理
+
+`GET /api/v1/knowledge/sections/{sectionId}` 使用目录中的节 ID 查询小节。响应的 `theorems` 数组按目录顺序返回本节的定理。后端可从 `backend/app/data/knowledge/theorems/{topicId}.md` 读取每条定理的正文。
+
+`GET /api/v1/knowledge/sections/mean-value-theorems` 的 `200` 响应示例
+
+```json
+{
+  "id": "mean-value-theorems",
+  "title": "微分中值定理及其应用",
+  "theorems": [
+    {
+      "topicId": "rolle-theorem",
+      "title": "罗尔定理",
+      "contentMarkdown": null
+    },
+    {
+      "topicId": "lagrange-mean-value-theorem",
+      "title": "拉格朗日中值定理",
+      "contentMarkdown": "设 $a<b$。若 $f$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，则存在 $\\xi\\in(a,b)$，使得\n\n$$\nf'(\\xi)=\\frac{f(b)-f(a)}{b-a}.\n$$"
+    }
+  ]
+}
+```
+
+- 小节和定理的标题取自目录。`theorems[].topicId` 等于本节对应定理条目的 `id`。
+- `contentMarkdown` 是 Markdown 源文本，前端渲染 `$...$` 行内公式和 `$$...$$` 独立公式。单条定理的正文待补充时，该定理仍在列表中，正文为 `null`，仍可查看关联错题。
+- 小节存在但没有定理时返回 `200` 和空的 `theorems` 数组。
+- 节 ID 不存在时返回 `404` 和 `{"detail":"小节不存在"}`。
+
+### 查看定理的错题
+
+展开某条定理下的「相关错题」时，前端用该定理的 `topicId` 调用现有的错题列表接口。例如 `GET /api/v1/mistakes?topicId=lagrange-mean-value-theorem` 返回该定理关联的错题数组。多条错题可以共享同一个 `topicId`，暂无关联错题时返回 `200` 和 `[]`。
+
+从定理处录入错题时，前端把同一个 `topicId` 填入 `POST /api/v1/mistakes` 的请求体。每条错题关联一个知识点，错题字段和增改删接口沿用下文约定。
 
 ## 错题本
 
