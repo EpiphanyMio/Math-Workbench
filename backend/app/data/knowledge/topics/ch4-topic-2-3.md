@@ -1,0 +1,1 @@
+- **特征方程** $r^n+a_1r^{n-1}+\cdots+a_n=0$：单实根 $r$ 给 $e^{rx}$；$k$ 重实根给 $e^{rx},xe^{rx},\dots,x^{k-1}e^{rx}$；共轭复根 $\alpha\pm i\beta$ 给 $e^{\alpha x}\cos\beta x,\ e^{\alpha x}\sin\beta x$（重根再乘 $x^j$）。

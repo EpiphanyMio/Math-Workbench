@@ -1,0 +1,1 @@
+- **定义**：$a$ 为瑕点时 $\int_a^bf=\lim_{\varepsilon\to0^+}\int_{a+\varepsilon}^bf$；瑕点在内部须分两段分别收敛。

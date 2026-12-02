@@ -1,0 +1,3 @@
+- **基本初等函数**：幂、指数、对数、三角、反三角函数；由它们经有限次四则运算与复合所得的函数为初等函数。
+- **双曲恒等式**：$\operatorname{ch}^2x-\operatorname{sh}^2x=1$，$\operatorname{sh}(x\pm y)=\operatorname{sh}x\operatorname{ch}y\pm\operatorname{ch}x\operatorname{sh}y$，$\operatorname{ch}2x=\operatorname{ch}^2x+\operatorname{sh}^2x$。
+- **反双曲函数**：$\operatorname{arsh}x=\ln\big(x+\sqrt{x^2+1}\big)$，$\operatorname{arch}x=\ln\big(x+\sqrt{x^2-1}\big)\ (x\ge1)$，$\operatorname{arth}x=\frac12\ln\frac{1+x}{1-x}\ (|x|<1)$。

@@ -1,0 +1,2 @@
+- **齐次方程** $y'=\varphi\big(\frac yx\big)$：令 $u=\frac yx$，化为 $u+xu'=\varphi(u)$，可分离。
+- **Bernoulli 方程** $y'+P(x)y=Q(x)y^n\ (n\ne0,1)$：令 $z=y^{1-n}$，化为线性方程 $z'+(1-n)Pz=(1-n)Q$。

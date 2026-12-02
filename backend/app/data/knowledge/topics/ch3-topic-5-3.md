@@ -1,0 +1,2 @@
+- **比较判别法**：$0\le f\le g$ 时，$\int g$ 收敛 $\Rightarrow\int f$ 收敛；$\int f$ 发散 $\Rightarrow\int g$ 发散。
+- **极限比较**：$\lim_{x\to\infty}x^pf(x)=l$（$0<l<\infty$）时 $\int_a^\infty f$ 与 $\int_a^\infty\frac{dx}{x^p}$ 同敛散，即 $p>1$ 收敛、$p\le1$ 发散。

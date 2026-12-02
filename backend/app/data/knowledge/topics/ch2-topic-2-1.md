@@ -1,0 +1,1 @@
+- $(u\pm v)'=u'\pm v'$，$(uv)'=u'v+uv'$，$\Big(\dfrac uv\Big)'=\dfrac{u'v-uv'}{v^2}\ (v\ne0)$。

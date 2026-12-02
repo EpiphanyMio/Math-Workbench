@@ -14,6 +14,17 @@ npm run dev
 
 打开终端显示的本地地址。默认使用演示数据。运行 `npm run check` 检查 TypeScript，运行 `npm run build` 生成 `frontend/dist/`，运行 `npm run preview` 本地查看构建产物。
 
+后端用 uv 管理环境和依赖。在仓库根目录开始。
+
+```bash
+cd backend
+uv sync                      # 默认连 dev 组一起装，跑测试需要
+uv run uvicorn app.main:app --reload
+uv run python -m unittest discover -s tests
+```
+
+接口前缀为 `/api/v1`，启动后打开 `/docs` 查看。教材目录和定理正文放在 `backend/app/data/knowledge/`，`chapters.json` 是目录，`topics/` 和 `theorems/` 按条目 `id` 命名。
+
 ## 代码入口和分工
 
 | 范围 | 页面表现由前端负责人改 | 功能负责人改 |

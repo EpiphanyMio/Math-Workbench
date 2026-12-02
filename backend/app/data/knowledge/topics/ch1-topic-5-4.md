@@ -1,0 +1,2 @@
+- **定义**：$\forall\varepsilon>0,\exists\delta>0$（只与 $\varepsilon$ 有关），$\forall x',x''\in I$，$|x'-x''|<\delta\Rightarrow|f(x')-f(x'')|<\varepsilon$。
+- **判别法**：$f$ 在 $I$ 上不一致连续 $\iff$ 存在 $x_n,y_n\in I$，$x_n-y_n\to0$ 但 $|f(x_n)-f(y_n)|\ge\varepsilon_0$；Lipschitz 连续（$|f(x)-f(y)|\le L|x-y|$）$\Rightarrow$ 一致连续。

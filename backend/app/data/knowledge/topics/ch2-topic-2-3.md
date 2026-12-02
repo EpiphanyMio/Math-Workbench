@@ -1,0 +1,2 @@
+- $y=f(x)$ 严格单调可导且 $f'(x)\ne0$ $\Rightarrow\big(f^{-1}\big)'(y)=\dfrac{1}{f'(x)}$，即 $\dfrac{dx}{dy}=\dfrac{1}{dy/dx}$。
+- 由此得 $(\arcsin x)'=\frac{1}{\sqrt{1-x^2}}$，$(\arctan x)'=\frac{1}{1+x^2}$，$(\ln x)'=\frac1x$。

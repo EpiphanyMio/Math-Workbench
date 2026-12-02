@@ -1,0 +1,2 @@
+- **定义**：$f^{(n)}=\big(f^{(n-1)}\big)'$；**Leibniz 公式** $(uv)^{(n)}=\sum_{k=0}^{n}\mathrm C_n^k u^{(k)}v^{(n-k)}$。
+- 常用：$(\sin x)^{(n)}=\sin\big(x+\frac{n\pi}{2}\big)$，$(e^{ax})^{(n)}=a^ne^{ax}$，$\big(\frac1{x+a}\big)^{(n)}=\frac{(-1)^nn!}{(x+a)^{n+1}}$。

@@ -1,0 +1,2 @@
+- $\displaystyle\lim_{x\to0}\frac{\sin x}{x}=1$（由 $\sin x<x<\tan x$ 夹逼）。
+- $\displaystyle\lim_{x\to\infty}\Big(1+\frac1x\Big)^{x}=e$，等价形式 $\lim_{x\to0}(1+x)^{1/x}=e$。

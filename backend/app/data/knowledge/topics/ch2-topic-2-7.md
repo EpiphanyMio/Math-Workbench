@@ -1,0 +1,1 @@
+- $\dfrac{dy}{dx}=\dfrac{y'(t)}{x'(t)}$；$\dfrac{d^2y}{dx^2}=\dfrac{x'(t)y''(t)-y'(t)x''(t)}{[x'(t)]^3}$。

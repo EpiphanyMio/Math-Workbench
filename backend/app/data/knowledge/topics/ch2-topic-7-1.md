@@ -1,0 +1,1 @@
+- **定义**：$K=\Big|\dfrac{d\alpha}{ds}\Big|=\lim_{\Delta s\to0}\Big|\dfrac{\Delta\alpha}{\Delta s}\Big|$（切向角对弧长的变化率），曲率半径 $\rho=\frac1K$。

@@ -1,0 +1,1 @@
+- $y'=f(x)g(y)\Rightarrow\int\frac{dy}{g(y)}=\int f(x)dx+C$；须单独检查 $g(y)=0$ 给出的常值解。

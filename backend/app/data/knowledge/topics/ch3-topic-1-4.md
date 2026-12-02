@@ -1,0 +1,2 @@
+- 线性性、区间可加性 $\int_a^b=\int_a^c+\int_c^b$、$\int_a^af=0$、$\int_a^bf=-\int_b^af$。
+- 保号性（$f\ge0\Rightarrow\int f\ge0$）、估值定理（$m(b-a)\le\int_a^bf\le M(b-a)$）、$\big|\int_a^bf\big|\le\int_a^b|f|$。

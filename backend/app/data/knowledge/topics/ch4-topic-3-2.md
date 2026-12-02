@@ -1,0 +1,2 @@
+- **齐次**：解集为 $n$ 维线性空间，通解 $\mathbf x=\sum_{k=1}^nC_k\boldsymbol\varphi_k$，$\{\boldsymbol\varphi_k\}$ 为基础解系（Wronskian 行列式 $\ne0$）。
+- **非齐次**：通解 = 对应齐次通解 + 一个特解；非齐次解之差为齐次解。

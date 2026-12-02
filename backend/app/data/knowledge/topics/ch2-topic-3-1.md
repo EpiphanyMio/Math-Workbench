@@ -1,0 +1,1 @@
+- **定义**：$\Delta y=A\Delta x+o(\Delta x)$ 时称 $f$ 在 $x_0$ 可微，$dy=A\Delta x=f'(x_0)dx$。

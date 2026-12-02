@@ -1,0 +1,3 @@
+- **Archimedes 性质**：$\forall a>0,\ b\in\mathbf R$，存在 $n\in\mathbf N$ 使 $na>b$；由此得 $\lim_{n\to\infty}\frac1n=0$。
+- **稠密性**：任意两实数之间必既有有理数又有无理数。
+- 完备性的等价刻画：单调有界定理、区间套定理、有限覆盖定理、聚点定理、Cauchy 收敛准则（详见第 1 章第 2 节）。

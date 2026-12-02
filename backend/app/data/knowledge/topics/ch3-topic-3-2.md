@@ -1,0 +1,1 @@
+- $\int u\,dv=uv-\int v\,du$；定积分版 $\int_a^bu\,dv=uv\big|_a^b-\int_a^bv\,du$；适用于 $x^ne^{ax}$、$x^n\sin ax$、$\ln x$、反三角函数等。

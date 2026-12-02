@@ -1,0 +1,1 @@
+- **定义（$\varepsilon$-$N$）**：$\lim_{n\to\infty}a_n=A$ 指 $\forall\varepsilon>0,\ \exists N\in\mathbf N$，当 $n>N$ 时 $|a_n-A|<\varepsilon$；几何上即 $A$ 的任意邻域外只有有限项。

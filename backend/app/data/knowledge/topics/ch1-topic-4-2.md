@@ -1,0 +1,2 @@
+- **定义**：$\lim\frac\beta\alpha=0$ 记 $\beta=o(\alpha)$（高阶）；$=c\ne0$ 为同阶；$=1$ 记 $\beta\sim\alpha$（等价）；$=c\ne0$ 且 $\beta=o(\alpha^{k-1})$ 时为 $k$ 阶无穷小。
+- **性质**：$\alpha\sim\beta\iff\alpha-\beta=o(\beta)$；$\sim$ 是等价关系；$\alpha\sim\alpha',\beta\sim\beta'\Rightarrow\alpha\beta\sim\alpha'\beta'$，$\frac\alpha\beta\sim\frac{\alpha'}{\beta'}$。

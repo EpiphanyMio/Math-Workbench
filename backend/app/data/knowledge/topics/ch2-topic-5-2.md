@@ -1,0 +1,2 @@
+- $e^x=\sum_{k=0}^{n}\frac{x^k}{k!}+o(x^n)$；$\sin x=x-\frac{x^3}{3!}+\frac{x^5}{5!}-\cdots$；$\cos x=1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots$。
+- $\ln(1+x)=x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots+(-1)^{n-1}\frac{x^n}{n}+o(x^n)$；$(1+x)^\alpha=1+\alpha x+\frac{\alpha(\alpha-1)}{2!}x^2+\cdots$。

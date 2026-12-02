@@ -1,0 +1,1 @@
+- $d(u\pm v)=du\pm dv$，$d(uv)=u\,dv+v\,du$，$d\Big(\frac uv\Big)=\frac{v\,du-u\,dv}{v^2}$；一阶微分形式不变性 $dy=f'(u)du$。
