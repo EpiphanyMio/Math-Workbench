@@ -1,6 +1,6 @@
 # Math Workbench 开发交接
 
-React 工作台包含总览和三个独立模块页。现阶段已有导航、模块入口、共享 API 客户端和演示数据。基础样式集中在一处，三位模块开发者可以各自接入功能，前端负责人统一处理界面和视效。
+React 工作台的页面表现、功能状态和 HTTP 调用有独立的文件。前端负责人可以用演示数据完成整体布局和模块视效，三位功能负责人可以各自开发和联调。
 
 ## 本地启动
 
@@ -16,14 +16,22 @@ npm run dev
 
 ## 代码入口和分工
 
-| 负责人 | 前端入口 | 后端建议入口 | 当前页面与后续对接 |
-| --- | --- | --- | --- |
-| 前端与 React 视效 | `frontend/src/App.tsx`、`frontend/src/styles.css` | — | 维护布局、导航和共享交互。在绘图页的采样结果区域接入图表视效。 |
-| 函数绘图 | `frontend/src/features/plot/index.tsx`，路由 `#plot` | `backend/app/routers/plot.py` | 页面已能发送采样请求并显示采样数量。实现表达式解析、采样与断点分段。渲染层从 `PlotResult.segments` 读取坐标。 |
-| 知识导航 | `frontend/src/features/knowledge/index.tsx`，路由 `#knowledge` | `backend/app/routers/knowledge.py` | 页面已挂载章节列表和知识点展开。实现章节数据与知识点内容，保持知识点 ID 稳定。 |
-| 错题本 | `frontend/src/features/mistakes/index.tsx`，路由 `#mistakes` | `backend/app/routers/mistakes.py` | 页面已挂载列表和详情。客户端已预留筛选与增改删，模块负责人接入表单、筛选和后端持久化。 |
+| 范围 | 页面表现由前端负责人改 | 功能负责人改 |
+| --- | --- | --- |
+| 整体工作台 | [AppView.tsx](../frontend/src/AppView.tsx)、[App.module.css](../frontend/src/App.module.css)、[基础样式](../frontend/src/styles.css)、[共用界面样式](../frontend/src/ui.module.css) | [App.tsx](../frontend/src/App.tsx) 管理已有路由和 API 注入，新增入口时组内协调 |
+| 函数绘图 `#plot` | [Plot View](../frontend/src/features/plot/View.tsx) 和同目录 `view.module.css` | [绘图控制层](../frontend/src/features/plot/index.tsx) 及同目录的 `api.ts`、`mock.ts`。负责表达式、采样、分段和失败处理 |
+| 知识导航 `#knowledge` | [Knowledge View](../frontend/src/features/knowledge/View.tsx)，模块专用样式可在同目录加 CSS Module | [知识导航控制层](../frontend/src/features/knowledge/index.tsx) 及同目录的 `api.ts`、`mock.ts`。负责章节数据与稳定的知识点 ID |
+| 错题本 `#mistakes` | [Mistakes View](../frontend/src/features/mistakes/View.tsx) 和同目录 `view.module.css` | [错题本控制层](../frontend/src/features/mistakes/index.tsx) 及同目录的 `api.ts`、`mock.ts`。负责筛选、增改删和持久化 |
 
-后端文件名是建议的分工边界。后端可在 `backend/app/main.py` 统一注册三个路由，把模块私有实现放在各自文件里。数据类型或共享样式有变更时，在同一个 PR 里同步修改相关调用方和文档。
+各模块的 `view-props.ts` 定义画面需要的数据和操作。视图负责 JSX、组件布局和把用户操作交给回调。控制层负责输入状态、请求、业务规则以及加载、成功、失败的状态变化。新增需要联动的控件时，先由两位负责人定好 props 字段，再各自实现。组件样式放在 CSS Modules 中，主题颜色和基础排版通过 `styles.css` 统一调整。
+
+| 模块 | 当前视图接口 |
+| --- | --- |
+| 绘图 | [view-props.ts](../frontend/src/features/plot/view-props.ts) 提供 `fields`、`onFieldChange`、`onSample`、`result`、`error` 和 `loading`。图表可直接消费 `result.segments`。 |
+| 知识导航 | [view-props.ts](../frontend/src/features/knowledge/view-props.ts) 提供 `chapters`、`error` 和 `loading`。 |
+| 错题本 | [view-props.ts](../frontend/src/features/mistakes/view-props.ts) 提供 `mistakes`、`error` 和 `loading`。新增筛选和编辑界面时，用同一套方式增加数据和回调。 |
+
+FastAPI 可分别使用 `backend/app/routers/plot.py`、`knowledge.py`、`mistakes.py`，再由 `backend/app/main.py` 注册。共用字段或 HTTP 约定发生变化时，在同一 PR 内更新调用方和接口文档。知识导航与错题本共用知识点 ID。
 
 ## 联调
 
@@ -36,6 +44,6 @@ cp .env.example .env.local
 
 把 `VITE_API_MODE` 改为 `http` 并重启 Vite。默认代理将对 `/api/v1` 的请求转给 `http://127.0.0.1:8000`。后端使用其他端口时，调整 `VITE_API_PROXY_TARGET`。正式环境如果由静态服务与 FastAPI 分开承载，可按部署方式配置 `VITE_API_BASE_URL` 及 CORS。
 
-页面通过各自的 `api` 参数调用模块接口。演示客户端在 `frontend/src/api/mock.ts`，HTTP 客户端在 `frontend/src/api/index.ts`，两者共用 `frontend/src/api/contracts.ts`。演示错题的变更存在内存中，刷新会恢复示例数据。
+共享 API 入口 `frontend/src/api/index.ts` 负责按模式注入三个客户端。各模块在本目录的 `api.ts` 定义 HTTP 类型和调用，在 `mock.ts` 维护对应的演示数据。演示错题的变更存在内存中，刷新会恢复示例数据。
 
-各模块用自己的功能分支提交。按仓库 README 的流程同步 `main`、开 PR 并请队友审查。联调时分别验证首次加载、空数据、失败提示和成功响应。涉及跨模块数据时，使用同一份知识点 ID 测试筛选。
+各模块从包含这套页面拆分的同一提交开始，用独立的功能分支开发，按仓库 README 的流程开 PR 并请队友审查。联调时分别验证首次加载、空数据、失败提示和成功响应。

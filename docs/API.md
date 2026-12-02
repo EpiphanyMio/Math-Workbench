@@ -1,6 +1,6 @@
 # Math Workbench 前后端接口约定
 
-本文定义三个模块接入 FastAPI 时的请求与响应。前端类型见 [contracts.ts](../frontend/src/api/contracts.ts)，实际请求映射见 [index.ts](../frontend/src/api/index.ts)。
+本文定义三个模块接入 FastAPI 时的请求与响应。前端类型及请求映射分布在 [函数绘图](../frontend/src/features/plot/api.ts)、[知识导航](../frontend/src/features/knowledge/api.ts) 和 [错题本](../frontend/src/features/mistakes/api.ts) 各自的 `api.ts`。模块由 [共享入口](../frontend/src/api/index.ts) 统一注入。
 
 - HTTP 路径以 `/api/v1` 开头。请求与响应使用 JSON，删除成功返回空响应。
 - 公共命名用 camelCase。ID 使用稳定的字符串，勿用显示标题作为 ID。
