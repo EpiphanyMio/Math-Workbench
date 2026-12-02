@@ -23,3 +23,9 @@
 
 - [开发交接](docs/HANDOFF.md)
 - [前后端接口约定](docs/API.md)
+
+## 后端
+
+进入 `backend/` 后运行 `uv run uvicorn app.main:app --reload` 启动后端测试服务器
+
+- [绘图后端启动与调用](backend/docs/plot.md)

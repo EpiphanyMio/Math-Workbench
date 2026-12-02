@@ -4,13 +4,11 @@ import math
 import operator
 import re
 from collections.abc import Callable
-from io import BytesIO
 from threading import Lock
 from typing import Annotated, Literal
 
+import plotly.graph_objects as go
 from fastapi import APIRouter, HTTPException
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
 from pydantic import BaseModel, Field, FiniteFloat
 
 router = APIRouter()
@@ -47,7 +45,7 @@ class PlotResult(BaseModel):
     segments: list[list[Point]]
 
 
-# Bound coordinates before Matplotlib computes axis spans and tick locations.
+# Bound coordinates before the renderer computes axis spans and tick locations.
 RenderCoordinate = Annotated[FiniteFloat, Field(strict=True, ge=-1e100, le=1e100)]
 
 
@@ -172,19 +170,44 @@ def render_plot(payload: RenderRequest) -> RenderResult:
     if sum(map(len, payload.segments)) > 2000:
         raise HTTPException(422, "所有曲线段合计最多可包含 2000 个点。")
 
-    # Matplotlib uses shared internal state even with independent figures.
-    with render_lock, BytesIO() as png:
-        figure = Figure(figsize=(8, 4.5), dpi=120, layout="constrained")
-        canvas = FigureCanvasAgg(figure)
-        axes = figure.subplots()
-        axes.set(xlabel="x", ylabel="y")
-        axes.grid(alpha=0.25)
-        for segment in payload.segments:
-            axes.plot(
-                [point.x for point in segment],
-                [point.y for point in segment],
-                color="#1a7962",
-                marker="o" if len(segment) == 1 else None,
-            )
-        canvas.print_png(png)
-        return RenderResult(base64=base64.b64encode(png.getvalue()).decode("ascii"))
+    x: list[float | None] = []
+    y: list[float | None] = []
+    single_points: list[RenderPoint] = []
+    for segment in payload.segments:
+        if len(segment) == 1:
+            single_points.append(segment[0])
+            continue
+        x.extend(point.x for point in segment)
+        y.extend(point.y for point in segment)
+        x.append(None)
+        y.append(None)
+
+    figure = go.Figure()
+    figure.add_scatter(
+        x=x, y=y, mode="lines", connectgaps=False,
+        line={"color": "#1a7962", "width": 3},
+    )
+    if single_points:
+        figure.add_scatter(
+            x=[point.x for point in single_points],
+            y=[point.y for point in single_points],
+            mode="markers", marker={"color": "#1a7962", "size": 7},
+        )
+    figure.update_layout(
+        template="plotly_white", showlegend=False,
+        margin={"l": 48, "r": 28, "t": 24, "b": 48},
+        font={"color": "#344a43", "size": 13},
+        xaxis_title="x", yaxis_title="y",
+    )
+    axes = {
+        "showline": False, "gridcolor": "#e5eeea",
+        "zeroline": True, "zerolinecolor": "#526960", "zerolinewidth": 2,
+        "rangemode": "tozero",
+    }
+    figure.update_xaxes(**axes)
+    figure.update_yaxes(**axes)
+
+    # Serialize exports to limit concurrent headless browser launches.
+    with render_lock:
+        png = figure.to_image(format="png", width=960, height=540, scale=1)
+    return RenderResult(base64=base64.b64encode(png).decode("ascii"))
