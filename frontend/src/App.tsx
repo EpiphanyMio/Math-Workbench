@@ -18,17 +18,17 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener('hashchange', callback)
 }
 
-function getPage() {
-  const hash = window.location.hash.slice(1)
-  return navigation.find((item) => item.id === hash)?.id ?? 'home'
-}
+const getHash = () => window.location.hash.slice(1)
 
 export function App() {
-  const page = useSyncExternalStore(subscribe, getPage)
+  const hash = useSyncExternalStore(subscribe, getHash)
+  const [path, query] = hash.split('?')
+  const page = navigation.find(item => item.id === path)?.id ?? 'home'
+  const topicId = new URLSearchParams(query).get('topic')
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} isDemoMode={isDemoMode} />,
-    knowledge: <KnowledgePage api={workbenchApi.knowledge} />,
+    knowledge: <KnowledgePage api={workbenchApi.knowledge} topicId={topicId} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 

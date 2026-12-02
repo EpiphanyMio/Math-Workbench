@@ -8,25 +8,34 @@ function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake
   const question = input.question.trim()
   const solution = input.solution.trim()
   if (!question || !solution) throw new Error('请填写题目和正确答案。')
-  return { id, question, solution, title: input.title?.trim() || question.split('\n')[0].slice(0, 60),
+  const tags = [...new Set((input.tags ?? []).map(tag => tag.trim()).filter(Boolean))]
+  return { id, question, solution, tags, title: input.title?.trim() || question.split('\n')[0].slice(0, 60),
     reason: input.reason?.trim() ?? '', status: input.status ?? 'pending', topicIds, topicId: topicIds[0] ?? null }
 }
 
 let entries: Mistake[] = [
-  makeEntry('demo-1', { title: '分段函数在连接点是否连续？', topicIds: ['continuity'],
+  makeEntry('demo-1', { title: '分段函数在连接点是否连续？', topicIds: ['continuity'], tags: ['条件遗漏'],
     question: '设 $f(x)=|x|$，判断它在零点的连续性。', reason: '只计算了单侧极限。',
     solution: '左右极限都等于函数值 $f(0)=0$，因此在零点连续。' }),
-  makeEntry('demo-2', { title: '求导时漏乘内层函数的导数', topicIds: ['chain-rule'],
+  makeEntry('demo-2', { title: '求导时漏乘内层函数的导数', topicIds: ['chain-rule'], tags: ['计算失误'],
     question: '求 $y=\\sin(x^2)$ 的导数。', reason: '漏乘了内层函数的导数。',
     solution: '由链式法则，$y\'=2x\\cos(x^2)$。', status: 'reviewed' }),
 ]
 
+const creationKeys = new Map<string, string>()
+
 export const mistakesMockApi: MistakesApi = {
   async topics() { return demoTopics },
   async list(topicId) { return topicId ? entries.filter(e => e.topicIds.includes(topicId)) : [...entries] },
-  async create(input) {
+  async create(input, key) {
+    if (key && creationKeys.has(key)) {
+      const existing = entries.find(item => item.id === creationKeys.get(key))
+      if (!existing) throw new Error('该草稿对应的错题已被删除。请重新新建。')
+      return existing
+    }
     const entry = makeEntry(crypto.randomUUID(), input)
     entries = [entry, ...entries]
+    if (key) creationKeys.set(key, entry.id)
     return entry
   },
   async update(id, changes) {

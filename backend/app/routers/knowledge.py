@@ -71,3 +71,17 @@ def get_section(section_id: str) -> SectionDetail:
                     theorems=[read_theorem(topic) for topic in section.topics if topic.kind == "定理"],
                 )
     raise HTTPException(status_code=404, detail="小节不存在")
+
+
+@router.get("/topics/{topic_id}")
+def get_topic(topic_id: str):
+    for chapter in load_chapters():
+        for section in chapter.sections:
+            for topic in section.topics:
+                if topic.id == topic_id:
+                    directory = "theorems" if topic.kind == "定理" else "topics"
+                    path = DATA_DIR / directory / f"{topic.id}.md"
+                    content = path.read_text(encoding="utf-8") if path.is_file() else topic.summary
+                    return {"id": topic.id, "title": topic.title, "chapter": chapter.title,
+                            "section": section.title, "contentMarkdown": content}
+    raise HTTPException(404, "教材目录中没有这个知识点。")

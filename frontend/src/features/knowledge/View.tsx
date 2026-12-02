@@ -1,5 +1,6 @@
 import ui from '../../ui.module.css'
 import type { KnowledgeViewProps } from './view-props'
+import { knowledgeLink } from './api'
 
 export function KnowledgeView({ chapters, error, loading }: KnowledgeViewProps) {
   return (
@@ -11,15 +12,16 @@ export function KnowledgeView({ chapters, error, loading }: KnowledgeViewProps) 
       {chapters?.map((chapter) => (
         <details className={ui.disclosure} key={chapter.id}>
           <summary>{chapter.title}</summary>
-          {chapter.topics.length === 0 && <p>本章暂无知识点。</p>}
-          <ul>
-            {chapter.topics.map((topic) => (
-              <li key={topic.id}>
-                <strong>{topic.title}</strong> <span className={ui.muted}>· {topic.kind}</span>
-                <p>{topic.summary}</p>
-              </li>
-            ))}
-          </ul>
+          {!chapter.sections?.length && !chapter.topics?.length && <p>本章暂无知识点。</p>}
+          {(chapter.sections ?? [{ id: chapter.id, title: '', topics: chapter.topics ?? [] }]).map(section =>
+            <div key={section.id}>
+              {section.title && <h3>{section.title}</h3>}
+              <ul>{section.topics.map(topic => <li key={topic.id}>
+                <a href={knowledgeLink(topic.id)}>{topic.title}</a>
+                {topic.kind && <span className={ui.muted}> · {topic.kind}</span>}
+                {topic.summary && <p>{topic.summary}</p>}
+              </li>)}</ul>
+            </div>)}
         </details>
       ))}
     </section>

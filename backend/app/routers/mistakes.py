@@ -1,10 +1,10 @@
 from typing import Annotated, Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from ..mistake_store import database, read_entries, set_topics, topic_catalog
+from ..mistake_store import database, read_entries, set_tags, set_topics, topic_catalog
 
 router = APIRouter(prefix="/mistakes", tags=["mistakes"])
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -19,6 +19,7 @@ class Changes(BaseModel):
     solution: Text | None = None
     status: Status | None = None
     topicIds: list[Text] | None = None
+    tags: list[Text] | None = None
     topicId: Text | None = None  # Existing single-topic clients.
 
 
@@ -29,6 +30,7 @@ class NewMistake(Changes):
     reason: str = ""
     status: Status = "pending"
     topicIds: list[Text] = Field(default_factory=list)
+    tags: list[Text] = Field(default_factory=list)
 
 
 class MistakeRecord(BaseModel):
@@ -38,6 +40,7 @@ class MistakeRecord(BaseModel):
     solution: str
     reason: str
     topicIds: list[str]
+    tags: list[str]
     topicId: str | None
     status: Status
 
@@ -72,20 +75,32 @@ def topics():
 
 
 @router.get("", response_model=list[MistakeRecord])
-def list_mistakes(topicId: str | None = None):
+def list_mistakes(topicId: str | None = None, tag: str | None = None):
     with database() as db:
-        return read_entries(db, topic_id=topicId)
+        return read_entries(db, topic_id=topicId, tag=tag)
 
 
 @router.post("", status_code=201, response_model=MistakeRecord)
-def create_mistake(body: NewMistake):
-    topic_ids = selected_topics(body, [])
+def create_mistake(body: NewMistake, response: Response,
+                   idempotency_key: Annotated[UUID | None, Header()] = None):
     entry_id = str(uuid4())
     title = body.title or body.question.splitlines()[0][:60]
     with database(write=True) as db:
+        if idempotency_key is not None:
+            key = str(idempotency_key)
+            saved = db.execute("SELECT mistake_id FROM mistake_creation_keys WHERE request_key=?", (key,)).fetchone()
+            if saved:
+                existing = read_entries(db, entry_id=saved["mistake_id"])
+                if not existing:
+                    raise HTTPException(410, "该草稿对应的错题已被删除。请重新新建。")
+                response.status_code = 200
+                return existing[0]
+            db.execute("INSERT INTO mistake_creation_keys VALUES (?,?)", (key, entry_id))
+        topic_ids = selected_topics(body, [])
         db.execute("INSERT INTO mistakes VALUES (?,?,?,?,?,?)",
                    (entry_id, title, body.question, body.reason, body.solution, body.status))
         set_topics(db, entry_id, topic_ids)
+        set_tags(db, entry_id, body.tags)
         return read_entries(db, entry_id=entry_id)[0]
 
 
@@ -96,7 +111,7 @@ def update_mistake(entry_id: str, body: Changes):
         if not entries:
             raise HTTPException(404, "这条错题不存在。")
         entry = entries[0]
-        changes = body.model_dump(exclude_unset=True, exclude={"topicIds", "topicId"})
+        changes = body.model_dump(exclude_unset=True, exclude={"topicIds", "topicId", "tags"})
         if any(value is None for value in changes.values()):
             raise HTTPException(422, "请提供有效的字段值。")
         entry.update(changes)
@@ -106,6 +121,10 @@ def update_mistake(entry_id: str, body: Changes):
                    solution=:solution, status=:status WHERE id=:id""", entry)
         if topics != entry["topicIds"]:
             set_topics(db, entry_id, topics)
+        if "tags" in body.model_fields_set:
+            if body.tags is None:
+                raise HTTPException(422, "请使用空数组清空标签。")
+            set_tags(db, entry_id, body.tags)
         return read_entries(db, entry_id=entry_id)[0]
 
 

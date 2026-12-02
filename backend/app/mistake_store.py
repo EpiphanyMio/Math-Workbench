@@ -40,30 +40,45 @@ def database(*, write=False):
                 topic_id TEXT NOT NULL, position INTEGER NOT NULL,
                 PRIMARY KEY (mistake_id, topic_id)
             );
+            CREATE TABLE IF NOT EXISTS mistake_tags (
+                mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+                tag TEXT NOT NULL, PRIMARY KEY (mistake_id, tag)
+            );
+            CREATE TABLE IF NOT EXISTS mistake_creation_keys (
+                request_key TEXT PRIMARY KEY, mistake_id TEXT NOT NULL
+            );
         """)
         with db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
 
 
-def read_entries(db, *, entry_id=None, topic_id=None):
+def read_entries(db, *, entry_id=None, topic_id=None, tag=None):
     query = """
-        SELECT m.*, t.topic_id FROM mistakes m
+        SELECT m.*, t.topic_id, (SELECT json_group_array(tag) FROM
+            (SELECT tag FROM mistake_tags WHERE mistake_id=m.id ORDER BY rowid)
+        ) AS tags_json FROM mistakes m
         LEFT JOIN mistake_topics t ON m.id=t.mistake_id
     """
-    args = ()
+    clauses, args = [], []
     if entry_id is not None:
-        query += " WHERE m.id=?"
-        args = (entry_id,)
-    elif topic_id is not None:
-        query += " WHERE m.id IN (SELECT mistake_id FROM mistake_topics WHERE topic_id=?)"
-        args = (topic_id,)
+        clauses.append("m.id=?")
+        args.append(entry_id)
+    if topic_id is not None:
+        clauses.append("m.id IN (SELECT mistake_id FROM mistake_topics WHERE topic_id=?)")
+        args.append(topic_id)
+    if tag is not None:
+        clauses.append("m.id IN (SELECT mistake_id FROM mistake_tags WHERE tag=?)")
+        args.append(tag)
+    if clauses:
+        query += " WHERE " + " AND ".join(clauses)
     rows = db.execute(query + " ORDER BY m.rowid DESC, t.position", args)
     entries = {}
     for row in rows:
         key = row["id"]
         if key not in entries:
-            entries[key] = {field: row[field] for field in row.keys() if field != "topic_id"}
+            entries[key] = {field: row[field] for field in row.keys() if field not in ("topic_id", "tags_json")}
+            entries[key]["tags"] = json.loads(row["tags_json"])
             entries[key].update(topicIds=[], topicId=row["topic_id"])
         if row["topic_id"] is not None:
             entries[key]["topicIds"].append(row["topic_id"])
@@ -74,3 +89,9 @@ def set_topics(db, entry_id, topics):
     db.execute("DELETE FROM mistake_topics WHERE mistake_id=?", (entry_id,))
     db.executemany("INSERT INTO mistake_topics VALUES (?,?,?)",
                    [(entry_id, topic, index) for index, topic in enumerate(topics)])
+
+
+def set_tags(db, entry_id, tags):
+    db.execute("DELETE FROM mistake_tags WHERE mistake_id=?", (entry_id,))
+    db.executemany("INSERT INTO mistake_tags VALUES (?,?)",
+                   [(entry_id, tag) for tag in dict.fromkeys(tags)])

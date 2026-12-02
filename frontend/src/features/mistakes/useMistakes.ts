@@ -3,11 +3,11 @@ import type { Mistake, MistakeDraft, MistakesApi, MistakeTopic } from './api'
 import { MathText } from './MathText'
 
 function blankDraft(): MistakeDraft {
-  return { title: '', question: '', reason: '', solution: '', topicIds: [] }
+  return { title: '', question: '', reason: '', solution: '', topicIds: [], tags: [] }
 }
 
 type Redo = { id: string; scratch: string; revealed: boolean }
-type Editor = { id?: string; draft: MistakeDraft }
+type Editor = { id?: string; key: string; draft: MistakeDraft }
 
 function message(error: unknown) {
   return error instanceof Error ? error.message : '请求失败，请重试。'
@@ -33,7 +33,9 @@ export function useMistakes(api: MistakesApi) {
   const [reloadKey, setReloadKey] = useState(0)
   const [busy, setBusy] = useState(false)
   const writing = useRef(false)
+  const attemptedCreate = useRef(false)
   const [topicFilter, setTopicFilter] = useState('')
+  const [tagFilter, setTagFilter] = useState('')
   const [pendingOnly, setPendingOnly] = useState(false)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [answers, setAnswers] = useState<string[]>([])
@@ -76,9 +78,10 @@ export function useMistakes(api: MistakesApi) {
     const entry = entries?.find(item => item.id === id)
     if (id && !entry) return
     const draft = entry ? { title: entry.title, question: entry.question, reason: entry.reason,
-      solution: entry.solution, topicIds: [...entry.topicIds] } : blankDraft()
+      solution: entry.solution, topicIds: [...entry.topicIds], tags: [...entry.tags] } : blankDraft()
     setError('')
-    setEditor({ id, draft })
+    attemptedCreate.current = false
+    setEditor({ id, key: crypto.randomUUID(), draft })
   }
 
   function changeDraft(change: Partial<MistakeDraft>) {
@@ -94,8 +97,21 @@ export function useMistakes(api: MistakesApi) {
     await write(async () => {
       if (editor.id) replace(await api.update(editor.id, editor.draft))
       else {
-        const entry = await api.create(editor.draft)
-        setEntries(items => [entry, ...(items ?? [])])
+        const retry = attemptedCreate.current
+        attemptedCreate.current = true
+        let entry = await api.create(editor.draft, editor.key)
+        // Reconcile edits made before a retry with the one persisted record.
+        const draft = editor.draft
+        const title = draft.title.trim() || draft.question.trim().split('\n')[0].slice(0, 60)
+        if (retry && (entry.title !== title || entry.question !== draft.question.trim() ||
+            entry.reason !== draft.reason.trim() || entry.solution !== draft.solution.trim() ||
+            JSON.stringify(entry.topicIds) !== JSON.stringify(draft.topicIds) ||
+            JSON.stringify(entry.tags) !== JSON.stringify(draft.tags))) {
+          entry = await api.update(entry.id, editor.draft)
+        }
+        setEntries(items => [entry, ...(items ?? []).filter(item => item.id !== entry.id)])
+        setTagFilter('')
+        setTopicFilter('')
       }
       setEditor(null)
     })
@@ -112,11 +128,14 @@ export function useMistakes(api: MistakesApi) {
   }
 
   const mistakes = entries?.filter(entry =>
-    (!topicFilter || entry.topicIds.includes(topicFilter)) && (!pendingOnly || entry.status === 'pending'))
+    (!topicFilter || entry.topicIds.includes(topicFilter)) &&
+    (!tagFilter || entry.tags.includes(tagFilter)) && (!pendingOnly || entry.status === 'pending'))
   const suggestions = editor ? recommendTopics(editor.draft, topics) : []
   return {
     mistakes, topics, loading: !entries && !loadError, error: error || loadError || undefined, busy,
     topicFilter, pendingOnly, onTopicFilter: setTopicFilter, onPendingOnly: setPendingOnly,
+    tags: [...new Set(entries?.flatMap(entry => entry.tags))].sort(),
+    tagFilter, onTagFilter: setTagFilter,
     onRetryLoad: () => { if (!writing.current) setReloadKey(key => key + 1) },
     editor, onStartEdit: startEdit, onDraftChange: changeDraft, onSave: save,
     onCancelEdit: () => { if (!writing.current) { setEditor(null); setError('') } },
