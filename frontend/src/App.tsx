@@ -3,7 +3,8 @@ import { isDemoMode, workbenchApi } from './api'
 import { PlotPage } from './features/plot'
 import { KnowledgePage } from './features/knowledge'
 import { MistakesPage } from './features/mistakes'
-import { AppView, HomeView } from './AppView'
+import { HomeView } from './features/home/HomeView'
+import { AppView } from './AppView'
 
 const modules = [
   { id: 'plot', label: '函数绘图', description: '输入函数表达式并查看采样结果。' },

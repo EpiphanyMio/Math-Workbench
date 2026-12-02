@@ -1,6 +1,6 @@
 .title { margin: 0 0 1.25rem; line-height: 1.2; }
 .panel {
-  background: var(--color-surface);
+  background: var(--color-panel);
   border: 1px solid var(--color-border);
   border-radius: .625rem;
   padding: 1rem;
