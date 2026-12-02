@@ -1,0 +1,2 @@
+- **通解公式**：$y'+P(x)y=Q(x)$ $\Rightarrow y=e^{-\int P dx}\Big(C+\int Q(x)e^{\int Pdx}dx\Big)$。
+- 齐次方程 $y'+Py=0$ 的通解为 $y=Ce^{-\int Pdx}$；非齐次通解 = 齐次通解 + 一个特解。

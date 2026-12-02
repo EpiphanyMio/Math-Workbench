@@ -1,0 +1,2 @@
+- **对偶律（De Morgan）**：$(A\cup B)^{c}=A^{c}\cap B^{c}$，$(A\cap B)^{c}=A^{c}\cup B^{c}$；分配律 $A\cap(B\cup C)=(A\cap B)\cup(A\cap C)$。
+- **直积**：$A\times B=\{(x,y)\mid x\in A,\ y\in B\}$，一般 $A\times B\ne B\times A$。

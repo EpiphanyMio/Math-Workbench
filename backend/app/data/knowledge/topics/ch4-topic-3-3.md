@@ -1,0 +1,2 @@
+- **特征根法**：设 $\mathbf x=\mathbf ve^{\lambda t}$，则 $(A-\lambda I)\mathbf v=\mathbf 0$；$\lambda$ 为单实根给 $\mathbf ve^{\lambda t}$，重根给 $\mathbf v_1e^{\lambda t}+(\mathbf v_1t+\mathbf v_2)e^{\lambda t}$ 型解，复根取实部与虚部。
+- **矩阵指数**：$\mathbf x=e^{At}\mathbf C$，$e^{At}=E+At+\frac{A^2t^2}{2!}+\cdots$；若 $A$ 可对角化 $A=P\Lambda P^{-1}$，则 $e^{At}=Pe^{\Lambda t}P^{-1}$。

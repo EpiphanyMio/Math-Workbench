@@ -1,0 +1,2 @@
+- **$\frac00$ 型**：$f,g\to0$，在 $x_0$ 的某去心邻域内 $g'\ne0$，$\lim\frac{f'}{g'}=A$（或 $\infty$）$\Rightarrow\lim\frac fg=A$；$\frac\infty\infty$ 型有相应结论。
+- **注意**：只适用于 $\frac00,\frac\infty\infty$ 型；$\lim\frac{f'}{g'}$ 不存在时法则失效，需另用他法。

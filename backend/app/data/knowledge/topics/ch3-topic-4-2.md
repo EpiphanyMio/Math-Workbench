@@ -1,0 +1,2 @@
+- 面积：$A=\int_a^b|f(x)-g(x)|dx$；旋转体体积 $V_x=\pi\int_a^by^2dx$，柱壳法 $V_y=2\pi\int_a^bx|f(x)|dx$。
+- 弧长：$s=\int_a^b\sqrt{1+y'^2}\,dx=\int_\alpha^\beta\sqrt{x'^2+y'^2}\,dt$；旋转曲面面积 $S=2\pi\int_a^b|y|\sqrt{1+y'^2}\,dx$。

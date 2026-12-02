@@ -1,0 +1,1 @@
+- **推广**：$\frac{d}{dx}\int_{\varphi(x)}^{\psi(x)}f(t)dt=f(\psi(x))\psi'(x)-f(\varphi(x))\varphi'(x)$。

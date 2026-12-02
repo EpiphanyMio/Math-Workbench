@@ -1,0 +1,2 @@
+- **定义**：$\Gamma(s)=\int_0^{+\infty}x^{s-1}e^{-x}dx$，当 $s>0$ 时收敛。
+- **性质**：$\Gamma(s+1)=s\Gamma(s)$；$\Gamma(n+1)=n!$；$\Gamma\Big(\frac12\Big)=\sqrt\pi$；$\Gamma(s)$ 在 $s>0$ 上连续可导且 $\Gamma''(s)=\int_0^\infty x^{s-1}e^{-x}\ln^2x\,dx>0$（对数凸）。

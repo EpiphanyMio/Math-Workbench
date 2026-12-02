@@ -1,0 +1,2 @@
+- 瑕点 $a$：与 $\int_a^b\frac{dx}{(x-a)^p}$ 比较，极限比较 $\lim_{x\to a^+}(x-a)^pf(x)=l\in(0,\infty)$ 时 $p<1$ 收敛、$p\ge1$ 发散。
+- 绝对收敛 $\Rightarrow$ 收敛；常用 $\big|\int f\big|\le\int|f|$ 判定绝对收敛。

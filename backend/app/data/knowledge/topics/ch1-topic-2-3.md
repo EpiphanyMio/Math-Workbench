@@ -1,0 +1,1 @@
+- **重要极限**：$\lim_{n\to\infty}\big(1+\frac1n\big)^n=e$（单调增有上界 3）。

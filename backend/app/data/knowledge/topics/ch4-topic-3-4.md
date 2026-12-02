@@ -1,0 +1,1 @@
+- 常数变易法：$\mathbf x=e^{At}\mathbf C+e^{At}\int_0^te^{-As}\mathbf f(s)ds$；$\mathbf f=e^{\lambda t}\mathbf P_m(t)$ 时可用待定系数法（比较 $\lambda$ 与特征值重数）。

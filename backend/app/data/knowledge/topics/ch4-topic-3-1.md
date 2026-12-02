@@ -1,0 +1,1 @@
+- 一阶线性方程组 $\dfrac{d\mathbf x}{dt}=A(t)\mathbf x+\mathbf f(t)$；$\mathbf f\equiv\mathbf 0$ 为齐次；初值问题解的存在唯一性要求 $A(t),\mathbf f(t)$ 连续。

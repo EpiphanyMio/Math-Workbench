@@ -1,0 +1,1 @@
+- **微元法**：$dA=f(x)dx$，$A=\int_a^bf(x)dx$；关键是把待求量写成 $dA=f(x)dx+o(dx)$。

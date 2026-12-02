@@ -1,0 +1,1 @@
+- **常用等价**（$x\to0$）：$\sin x\sim\tan x\sim\arcsin x\sim\arctan x\sim\ln(1+x)\sim e^x-1\sim x$；$1-\cos x\sim\frac{x^2}{2}$；$(1+x)^\alpha-1\sim\alpha x$；$a^x-1\sim x\ln a$；$x-\sin x\sim\frac{x^3}{6}$；$\tan x-x\sim\frac{x^3}{3}$。

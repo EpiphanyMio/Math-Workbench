@@ -1,0 +1,2 @@
+- **第一类（凑微分）**：$\int f(\varphi(x))\varphi'(x)dx=\int f(u)du$，$u=\varphi(x)$。
+- **第二类**：$\int f(x)dx=\int f(\varphi(t))\varphi'(t)dt$，$x=\varphi(t)$ 须单调可导且 $\varphi'\ne0$；定积分换元要同时换限。

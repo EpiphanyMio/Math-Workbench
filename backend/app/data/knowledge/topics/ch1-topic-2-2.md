@@ -1,0 +1,3 @@
+- **保号性**：若 $\lim a_n=A>0$，则 $\exists N$，$n>N$ 时 $a_n>\frac A2>0$（$A<0$ 同理）。
+- **保序性**：若 $n>N$ 时 $a_n\le b_n$，且两数列收敛，则 $\lim a_n\le\lim b_n$。
+- **四则运算**：$\lim(a_n\pm b_n)=A\pm B$，$\lim a_nb_n=AB$，$B\ne0$ 时 $\lim\frac{a_n}{b_n}=\frac AB$。

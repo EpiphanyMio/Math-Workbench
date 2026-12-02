@@ -1,0 +1,1 @@
+- **推论**：区间上 $f'\equiv0\Rightarrow f$ 为常数；$f'>0\Rightarrow f$ 严格增；$|f'|\le M\Rightarrow|f(x)-f(y)|\le M|x-y|$。

@@ -1,0 +1,1 @@
+- $\big(\int f(x)dx\big)'=f(x)$，$\int F'(x)dx=F(x)+C$；不定积分为全体原函数。

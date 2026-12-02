@@ -1,0 +1,2 @@
+- **待定系数法**：$f(x)=P_m(x)e^{\lambda x}$ 时设 $y^*=x^kQ_m(x)e^{\lambda x}$，$k$ 为 $\lambda$ 作为特征根的重数。
+- $f(x)=e^{\alpha x}\big(P_m\cos\beta x+Q_n\sin\beta x\big)$ 时设 $y^*=x^ke^{\alpha x}\big(R_l\cos\beta x+S_l\sin\beta x\big)$，$l=\max\{m,n\}$，$k$ 为 $\alpha\pm i\beta$ 的重数；一般情形可用常数变易法。

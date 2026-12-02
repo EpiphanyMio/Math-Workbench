@@ -1,0 +1,2 @@
+- **定义**：$\forall M>0,\exists\delta>0$，当 $0<|x-x_0|<\delta$ 时 $|f(x)|>M$，记 $\lim_{x\to x_0}f(x)=\infty$。
+- **对偶关系**：$f(x)\ne0$ 时 $f$ 为无穷大 $\iff\frac1f$ 为无穷小；两个无穷大之积仍为无穷大。

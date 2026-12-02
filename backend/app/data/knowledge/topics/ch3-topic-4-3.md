@@ -1,0 +1,1 @@
+- 变力做功 $W=\int_a^bF(x)dx$；液体侧压力 $P=\rho g\int_a^bh(x)\cdot l(x)dx$；质心、转动惯量、平均值 $\bar f=\frac{1}{b-a}\int_a^bf$。

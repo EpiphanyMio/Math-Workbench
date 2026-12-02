@@ -1,0 +1,1 @@
+- **定义**：$\int_a^bf(x)\,dx=\lim_{\lambda\to0}\sum_{i=1}^{n}f(\xi_i)\Delta x_i$，$\lambda=\max\Delta x_i$；极限存在时称 $f$ 在 $[a,b]$ 上可积。

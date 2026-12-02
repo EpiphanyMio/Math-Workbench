@@ -1,0 +1,1 @@
+- **定义**：$\int_a^{+\infty}f(x)dx=\lim_{b\to+\infty}\int_a^bf(x)dx$，极限存在称收敛；$\int_{-\infty}^{+\infty}$ 须两端分别收敛。

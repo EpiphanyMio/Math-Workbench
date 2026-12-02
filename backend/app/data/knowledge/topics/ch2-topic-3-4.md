@@ -1,0 +1,1 @@
+- $f(x_0+\Delta x)\approx f(x_0)+f'(x_0)\Delta x$，误差为 $o(\Delta x)$；常用近似 $\sqrt[n]{1+x}\approx1+\frac xn$，$\sin x\approx x$，$e^x\approx1+x$。

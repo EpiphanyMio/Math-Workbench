@@ -1,0 +1,1 @@
+- **定义**：$f'(x_0)=\lim_{\Delta x\to0}\frac{f(x_0+\Delta x)-f(x_0)}{\Delta x}=\lim_{x\to x_0}\frac{f(x)-f(x_0)}{x-x_0}$；左、右导数都存在且相等 $\iff$ 可导。

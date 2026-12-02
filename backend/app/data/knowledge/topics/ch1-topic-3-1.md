@@ -1,0 +1,1 @@
+- **定义（$\varepsilon$-$\delta$）**：$\lim_{x\to x_0}f(x)=A$ 指 $\forall\varepsilon>0,\exists\delta>0$，当 $0<|x-x_0|<\delta$ 时 $|f(x)-A|<\varepsilon$；$x\to\infty$ 用 $\varepsilon$-$X$ 语言。
