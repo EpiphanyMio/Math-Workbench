@@ -29,7 +29,7 @@ export function App() {
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
-    knowledge: <KnowledgePage api={workbenchApi.knowledge} />,
+    knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 

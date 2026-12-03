@@ -33,10 +33,17 @@ class Theorem(BaseModel):
     contentMarkdown: str | None
 
 
+class SectionNote(BaseModel):
+    topicId: str
+    title: str
+    contentMarkdown: str
+
+
 class SectionDetail(BaseModel):
     id: str
     title: str
     theorems: list[Theorem]
+    notes: list[SectionNote]
 
 
 chapter_list = TypeAdapter(list[Chapter])
@@ -46,13 +53,25 @@ def load_chapters() -> list[Chapter]:
     return chapter_list.validate_json((DATA_DIR / "chapters.json").read_bytes())
 
 
-def read_theorem(topic: Topic) -> Theorem:
-    path = DATA_DIR / "theorems" / f"{topic.id}.md"
+def read_markdown(directory: str, topic_id: str) -> str | None:
+    path = DATA_DIR / directory / f"{topic_id}.md"
     try:
         content = path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        content = None
-    return Theorem(topicId=topic.id, title=topic.title, contentMarkdown=content)
+        return None
+    return content if content.strip() else None
+
+
+def section_details(section: Section) -> SectionDetail:
+    theorems = []
+    notes = []
+    for topic in section.topics:
+        if topic.kind == "定理":
+            content = read_markdown("theorems", topic.id)
+            theorems.append(Theorem(topicId=topic.id, title=topic.title, contentMarkdown=content))
+        elif content := read_markdown("topics", topic.id) or topic.summary:
+            notes.append(SectionNote(topicId=topic.id, title=topic.title, contentMarkdown=content))
+    return SectionDetail(id=section.id, title=section.title, theorems=theorems, notes=notes)
 
 
 @router.get("/chapters", response_model_exclude_none=True)
@@ -65,9 +84,5 @@ def get_section(section_id: str) -> SectionDetail:
     for chapter in load_chapters():
         for section in chapter.sections:
             if section.id == section_id:
-                return SectionDetail(
-                    id=section.id,
-                    title=section.title,
-                    theorems=[read_theorem(topic) for topic in section.topics if topic.kind == "定理"],
-                )
+                return section_details(section)
     raise HTTPException(status_code=404, detail="小节不存在")

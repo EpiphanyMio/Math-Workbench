@@ -1,0 +1,53 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.catalog, .detail { min-width: 0; }
+.sections { list-style: none; padding: 0; margin: .5rem 0 0; }
+
+.sectionButton, .mistakesButton {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: .375rem;
+  padding: .375rem .625rem;
+}
+
+.sectionButton {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.sectionButton:hover, .sectionButton[aria-current="true"], .mistakesButton:hover {
+  background: var(--color-highlight);
+}
+
+.detail h2, .theorem h4, .note h4 { margin: 0; }
+.notes { margin-top: 1rem; }
+.note { margin-top: 1rem; }
+
+.theorem {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.markdown { overflow-wrap: anywhere; }
+.markdown :global(.katex-display) { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+.mistakesButton {
+  background: var(--color-surface);
+  border: 1px solid var(--color-control-border);
+}
+
+.mistakes { margin-top: .75rem; }
+.mistakeFields dt { font-weight: 650; }
+.mistakeFields dd { margin: 0 0 .5rem; }
+
+@media (max-width: 48rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}

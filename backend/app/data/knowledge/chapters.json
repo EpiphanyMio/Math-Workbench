@@ -298,20 +298,6 @@
             "title": "习题 1.5"
           }
         ]
-      },
-      {
-        "id": "limits-entries",
-        "title": "章末练习",
-        "topics": [
-          {
-            "id": "limits-entries-entry-1",
-            "title": "第 1 章习题"
-          },
-          {
-            "id": "limits-entries-entry-2",
-            "title": "综合练习题"
-          }
-        ]
       }
     ]
   },
@@ -611,20 +597,6 @@
             "title": "习题 2.7"
           }
         ]
-      },
-      {
-        "id": "derivatives-entries",
-        "title": "章末练习",
-        "topics": [
-          {
-            "id": "derivatives-entries-entry-1",
-            "title": "第 2 章习题"
-          },
-          {
-            "id": "derivatives-entries-entry-2",
-            "title": "综合练习题"
-          }
-        ]
       }
     ]
   },
@@ -807,20 +779,6 @@
             "title": "习题 3.5"
           }
         ]
-      },
-      {
-        "id": "integrals-entries",
-        "title": "章末练习",
-        "topics": [
-          {
-            "id": "integrals-entries-entry-1",
-            "title": "第 3 章习题"
-          },
-          {
-            "id": "integrals-entries-entry-2",
-            "title": "综合练习题"
-          }
-        ]
       }
     ]
   },
@@ -944,80 +902,6 @@
           {
             "id": "ch4-sec3-entry-6",
             "title": "习题 4.3"
-          }
-        ]
-      },
-      {
-        "id": "ordinary-differential-equations-entries",
-        "title": "章末练习",
-        "topics": [
-          {
-            "id": "ordinary-differential-equations-entries-entry-1",
-            "title": "第 4 章习题"
-          },
-          {
-            "id": "ordinary-differential-equations-entries-entry-2",
-            "title": "综合练习题"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "appendices",
-    "title": "附录",
-    "sections": [
-      {
-        "id": "appendices-entries",
-        "title": "附录",
-        "topics": [
-          {
-            "id": "appendices-entries-entry-1",
-            "title": "附录 1　函数的参数表示与极坐标表示"
-          },
-          {
-            "id": "appendices-entries-entry-2",
-            "title": "附录 2　常见曲线及其方程"
-          },
-          {
-            "id": "appendices-entries-entry-3",
-            "title": "附录 3　常用的三角函数公式"
-          },
-          {
-            "id": "appendices-entries-entry-4",
-            "title": "附录 4　反三角函数定义及其图形"
-          },
-          {
-            "id": "appendices-entries-entry-5",
-            "title": "附录 5　复数及其运算"
-          },
-          {
-            "id": "appendices-entries-entry-6",
-            "title": "附录 6　简明积分表"
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "back-matter",
-    "title": "书末",
-    "sections": [
-      {
-        "id": "back-matter-entries",
-        "title": "书末",
-        "topics": [
-          {
-            "id": "back-matter-entries-entry-1",
-            "title": "部分习题答案与提示"
-          },
-          {
-            "id": "back-matter-entries-entry-2",
-            "title": "数字资源索引"
-          },
-          {
-            "id": "back-matter-entries-entry-3",
-            "title": "参考文献"
           }
         ]
       }
