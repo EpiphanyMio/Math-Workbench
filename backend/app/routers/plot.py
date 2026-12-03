@@ -71,7 +71,11 @@ render_lock = Lock()
 
 
 def build_evaluator(node: ast.AST) -> Evaluator:
-    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, (int, float))
+        and not isinstance(node.value, bool)
+    ):
         value = float(node.value)
         if math.isfinite(value):
             return lambda x: value

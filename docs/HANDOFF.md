@@ -39,7 +39,7 @@ uv run python -m unittest discover -s tests
 | 模块 | 当前视图接口 |
 | --- | --- |
 | 绘图 | [view-props.ts](../frontend/src/features/plot/view-props.ts) 提供 `fields`、`onFieldChange`、`onSample`、`result`、`error` 和 `loading`。图表可直接消费 `result.segments`。 |
-| 知识导航 | [view-props.ts](../frontend/src/features/knowledge/view-props.ts) 提供 `chapters`、`error` 和 `loading`。 |
+| 知识导航 | [view-props.ts](../frontend/src/features/knowledge/view-props.ts) 提供三级目录和小节选择。控制层加载小节定理，并按 `topicId` 查询关联错题。演示模式直接使用仓库中的教材目录和定理正文。 |
 | 错题本 | [view-props.ts](../frontend/src/features/mistakes/view-props.ts) 提供列表、录题草稿、知识点建议、筛选、复习与删除回调。页面控件绑定方法见[错题本联调说明](MISTAKES.md)。 |
 
 FastAPI 可分别使用 `backend/app/routers/plot.py`、`knowledge.py`、`mistakes.py`，再由 `backend/app/main.py` 注册。共用字段或 HTTP 约定发生变化时，在同一 PR 内更新调用方和接口文档。知识导航与错题本共用知识点 ID。

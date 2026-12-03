@@ -15,31 +15,41 @@ const modules = [
 
 const navigation = [{ id: 'home', label: '总览' }, ...modules] as const
 
-function getPage() {
-  const hash = window.location.hash.slice(1)
-  return navigation.find((item) => item.id === hash)?.id ?? 'home'
+function getHash() {
+  return window.location.hash
+}
+
+function getPage(hash: string) {
+  const route = hash.slice(1).split('?', 1)[0]
+  return navigation.find((item) => item.id === route)?.id ?? 'home'
 }
 
 export function App() {
-  const [page, setPage] = useState(getPage)
+  const [hash, setHash] = useState(getHash)
 
   useEffect(() => {
-    let displayedPage = getPage()
+    let displayedHash = getHash()
     let waitingForSnapshot = false
-    setPage(displayedPage)
+    setHash(displayedHash)
 
-    function updatePage() {
-      const nextPage = getPage()
-      if (waitingForSnapshot || nextPage === displayedPage) return
+    function updateRoute() {
+      const nextHash = getHash()
+      if (waitingForSnapshot || nextHash === displayedHash) return
 
-      function commitPage() {
+      if (getPage(nextHash) === getPage(displayedHash)) {
+        displayedHash = nextHash
+        setHash(displayedHash)
+        return
+      }
+
+      function commitRoute() {
         const main = document.getElementById('main-content')
         const previousFocus = document.activeElement
         const focusWasInPage = main?.contains(previousFocus)
 
         waitingForSnapshot = false
-        displayedPage = getPage()
-        flushSync(() => setPage(displayedPage))
+        displayedHash = getHash()
+        flushSync(() => setHash(displayedHash))
 
         if (focusWasInPage && !previousFocus?.isConnected) {
           main?.focus({ preventScroll: true })
@@ -47,22 +57,26 @@ export function App() {
       }
 
       if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        commitPage()
+        commitRoute()
         return
       }
 
       waitingForSnapshot = true
-      document.startViewTransition(commitPage)
+      document.startViewTransition(commitRoute)
     }
 
-    window.addEventListener('hashchange', updatePage)
-    return () => window.removeEventListener('hashchange', updatePage)
+    window.addEventListener('hashchange', updateRoute)
+    return () => window.removeEventListener('hashchange', updateRoute)
   }, [])
 
+  const page = getPage(hash)
+  const queryStart = hash.indexOf('?')
+  const params = new URLSearchParams(queryStart === -1 ? '' : hash.slice(queryStart + 1))
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
-    knowledge: <KnowledgePage api={workbenchApi.knowledge} />,
+    knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes}
+      topicId={params.get('knowledge')} sectionId={params.get('section')} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 
