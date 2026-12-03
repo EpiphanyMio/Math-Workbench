@@ -8,13 +8,13 @@
 
 ## 函数绘图
 
-`POST /api/v1/plot/sample` 接收表达式、横轴范围及期望的采样数。表达式以 `x` 为变量。支持的函数和运算符由绘图模块实现，并在其输入提示中列出。
+`POST /api/v1/plot/sample` 接收以 `x` 为变量的 LaTeX 表达式、横轴范围和采样数。支持的语法见 [函数绘图 API](../backend/docs/plot.md)。
 
 请求示例
 
 ```json
 {
-  "expression": "sin(x)",
+  "expression": "\\sin(x)",
   "xMin": -6,
   "xMax": 6,
   "sampleCount": 201
@@ -27,7 +27,7 @@
 
 ```json
 {
-  "expression": "sin(x)",
+  "expression": "\\sin(x)",
   "segments": [[{"x": 0, "y": 0}, {"x": 1, "y": 0.8414709848}]]
 }
 ```
@@ -36,7 +36,7 @@
 
 ## 知识导航
 
-本节为联调提案，供前后端确认。现有前端仍读取 `chapter.topics`。确认后，知识导航的类型、演示数据和页面一起改用 `chapter.sections[].topics`，并在选中小节时请求正文。
+知识导航页面通过 `chapter.sections[].topics` 显示三级目录，并在选中小节时请求该节的定理正文。
 
 ### 教材目录
 
@@ -50,7 +50,7 @@
     "title": "一元函数微分学及其应用",
     "sections": [
       {
-        "id": "mean-value-theorems",
+        "id": "ch2-sec4",
         "number": "4",
         "title": "微分中值定理及其应用",
         "topics": [
@@ -81,15 +81,15 @@
 - 错题本的 `topicId` 引用 `topics[].id`。迁移目录时保留已经被引用的 ID，例如 `continuity` 和 `chain-rule`。
 - 每个可关联错题的定理在所属小节中有一个独立的条目，`kind` 为 `定理`。同一节的多个定理各用自己的 ID。
 
-### 小节定理
+### 小节内容
 
-`GET /api/v1/knowledge/sections/{sectionId}` 使用目录中的节 ID 查询小节。响应的 `theorems` 数组按目录顺序返回本节的定理。后端可从 `backend/app/data/knowledge/theorems/{topicId}.md` 读取每条定理的正文。
+`GET /api/v1/knowledge/sections/{sectionId}` 使用目录中的节 ID 查询小节。响应的 `theorems` 和 `notes` 分别按目录顺序返回定理和笔记。定理正文来自 `backend/app/data/knowledge/theorems/{topicId}.md`，笔记来自同级的 `topics/{topicId}.md` 或目录摘要。
 
-`GET /api/v1/knowledge/sections/mean-value-theorems` 的 `200` 响应示例
+`GET /api/v1/knowledge/sections/ch2-sec4` 的 `200` 响应示例
 
 ```json
 {
-  "id": "mean-value-theorems",
+  "id": "ch2-sec4",
   "title": "微分中值定理及其应用",
   "theorems": [
     {
@@ -102,6 +102,13 @@
       "title": "拉格朗日中值定理",
       "contentMarkdown": "设 $a<b$。若 $f$ 在 $[a,b]$ 上连续，在 $(a,b)$ 内可导，则存在 $\\xi\\in(a,b)$，使得\n\n$$\nf'(\\xi)=\\frac{f(b)-f(a)}{b-a}.\n$$"
     }
+  ],
+  "notes": [
+    {
+      "topicId": "ch2-topic-4-3",
+      "title": "L'Hospital 法则",
+      "contentMarkdown": "使用前先检查未定式类型和法则的适用条件。"
+    }
   ]
 }
 ```
@@ -109,6 +116,7 @@
 - 小节和定理的标题取自目录。`theorems[].topicId` 等于本节对应定理条目的 `id`。
 - `contentMarkdown` 是 Markdown 源文本，前端渲染 `$...$` 行内公式和 `$$...$$` 独立公式。单条定理的正文待补充时，该定理仍在列表中，正文为 `null`，仍可查看关联错题。
 - 小节存在但没有定理时返回 `200` 和空的 `theorems` 数组。
+- `notes` 只包含有正文或摘要的普通条目，每条都带有目录中的 `topicId`、标题和 Markdown 内容。没有笔记时返回 `[]`。
 - 节 ID 不存在时返回 `404` 和 `{"detail":"小节不存在"}`。
 
 ### 查看定理的错题

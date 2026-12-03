@@ -1,7 +1,45 @@
-.skipLink { position: fixed; top: .5rem; left: .5rem; padding: .5rem; background: var(--color-surface); }
+@font-face {
+  font-family: 'Ark Pixel';
+  src: url('/fonts/ark-pixel-12px-zh-hans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.app {
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+.homeApp {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  font-family: 'Ark Pixel', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 76% 48%, #252525, #121212 64%, var(--color-background));
+  pointer-events: none;
+}
+
+.backdrop::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0909099c, #0909094d 34%, transparent 72%),
+    linear-gradient(0deg, #090909b3, transparent 56%);
+  content: '';
+}
+
+.skipLink { position: fixed; z-index: 1; top: .5rem; left: .5rem; padding: .5rem; background: var(--color-surface); }
 .skipLink:not(:focus) { transform: translateY(-150%); }
 
-.header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.header { background: #101010b3; border-bottom: 1px solid var(--color-border); }
 .headerInner {
   display: flex;
   align-items: center;
@@ -17,11 +55,50 @@
 .navigation a:hover, .navigation a[aria-current="page"] { background: var(--color-highlight); }
 .mode { margin-left: auto; color: var(--color-muted); font-size: .875rem; }
 
-.main { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 2rem); }
-.moduleList {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+.main {
+  max-width: 70rem;
+  margin: auto;
+  padding: 2rem clamp(1rem, 4vw, 2rem);
 }
-.moduleLink { display: grid; gap: .5rem; text-decoration: none; }
-.moduleLink:hover { border-color: var(--color-accent); }
+
+.homeMain {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: thin;
+}
+
+.homeMain > div { height: 100%; }
+.homeMain:focus-visible { outline-offset: -3px; }
+
+.plotApp { display: flex; flex-direction: column; }
+.plotApp .headerInner { max-width: none; }
+.plotMain, .plotMain > div { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.plotMain { width: 100%; max-width: none; margin: 0; padding: 0; }
+
+@media (min-width: 52rem) {
+  .plotApp { height: 100dvh; min-height: 44rem; }
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes page-exit {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main { view-transition-name: workbench-content; }
+  .pageEnter { animation: page-enter 260ms cubic-bezier(.2, .7, .2, 1) both; }
+
+  :global(:root) { view-transition-name: none; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(workbench-content) { animation: none; }
+  ::view-transition-old(workbench-content) { animation: page-exit 150ms ease-in both; }
+  ::view-transition-new(workbench-content) { animation: page-enter 260ms cubic-bezier(.2, .7, .2, 1) both; }
+}

@@ -1,0 +1,125 @@
+.gallery {
+  display: flex;
+  gap: clamp(.5rem, 1.3vw, .9rem);
+  height: clamp(15rem, 54dvh, 27rem);
+  container-type: inline-size;
+  perspective: 1400px;
+}
+
+.panel {
+  --panel-grow: 1;
+  --panel-tilt: 0deg;
+  --image-drift: 0%;
+  --image-shade: .36;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: var(--panel-grow) 1 0;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: .9rem;
+  background: #161616;
+  box-shadow: 0 .75rem 1.6rem #0006;
+  color: #f5f5f5;
+  text-decoration: none;
+  transform: rotateY(var(--panel-tilt));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.panel::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff3;
+  border-radius: inherit;
+  background: linear-gradient(0deg, #080808 1%, #090909c9 20%, #0b0b0b00 57%),
+    rgb(0 0 0 / var(--image-shade));
+  pointer-events: none;
+  content: '';
+}
+
+.panel:focus-visible {
+  z-index: 2;
+  outline-offset: 2px;
+}
+
+.image {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 57cqw);
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  transform: translate(calc(-50% + var(--image-drift)), -50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.caption,
+.arrow { z-index: 1; }
+
+.caption {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+  padding: 0 clamp(.85rem, 2.15vw, 1.45rem) clamp(.85rem, 2.15vw, 1.5rem);
+  pointer-events: none;
+}
+
+.label {
+  line-height: 1.2;
+  font-size: clamp(1.15rem, 2.3vw, 1.85rem);
+  white-space: nowrap;
+}
+
+.description {
+  overflow: hidden;
+  color: #d4d4d4;
+  font: .875rem/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-.5rem);
+}
+
+.arrow {
+  position: absolute;
+  inset: .7rem .85rem auto auto;
+  color: #eee;
+  font: 1.2rem/1 system-ui, sans-serif;
+  opacity: 0;
+}
+
+.panel[data-active] .description,
+.panel[data-active] .arrow {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .description,
+  .arrow { transition: opacity .2s ease, transform .3s ease; }
+  .panel[data-active] .description { transition-delay: .09s; }
+}
+
+@media (max-width: 38rem) {
+  .gallery {
+    flex-direction: column;
+    height: clamp(20rem, 58dvh, 28rem);
+  }
+
+  .panel {
+    min-height: 4.5rem;
+    transform: rotateX(calc(-1 * var(--panel-tilt)));
+  }
+
+  .image {
+    width: 100%;
+    height: max(100%, 12rem);
+    transform: translate(-50%, calc(-50% + var(--image-drift)));
+  }
+
+  .caption { padding-bottom: .55rem; }
+}

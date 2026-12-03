@@ -1,15 +1,17 @@
 :root {
-  --color-text: #172b26;
-  --color-muted: #4a635a;
-  --color-background: #f5f8f7;
-  --color-surface: #fff;
-  --color-border: #d9e4df;
-  --color-accent: #1a7962;
-  --color-accent-dark: #185742;
-  --color-highlight: #e5f0eb;
-  --color-control-border: #71877e;
-  --color-error: #a02f2b;
+  --color-text: #f2f2f2;
+  --color-muted: #b8b8b8;
+  --color-background: #090909;
+  --color-surface: #1b1b1b;
+  --color-panel: #161616e8;
+  --color-border: #454545;
+  --color-accent: #c6c6c6;
+  --color-accent-dark: #dedede;
+  --color-highlight: #a8a8a840;
+  --color-control-border: #818181;
+  --color-error: #f0f0f0;
 
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
   color: var(--color-text);
   background: var(--color-background);
@@ -19,4 +21,5 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 a { color: inherit; }
+::selection { background: var(--color-accent-dark); color: var(--color-background); }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
