@@ -2,7 +2,6 @@ import ast
 import base64
 import math
 import operator
-import re
 from collections.abc import Callable
 from threading import Lock
 from typing import Annotated, Literal
@@ -10,6 +9,8 @@ from typing import Annotated, Literal
 import plotly.graph_objects as go
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, FiniteFloat
+
+from .latex import normalize_latex
 
 router = APIRouter()
 Evaluator = Callable[[float], float]
@@ -102,12 +103,10 @@ def build_evaluator(node: ast.AST) -> Evaluator:
 
 
 def parse_expression(expression: str) -> Evaluator:
-    if not re.fullmatch(r"[A-Za-z0-9_+*/^.() \t-]+", expression):
-        raise ValueError("表达式含有不支持的字符。")
     try:
-        tree = ast.parse(expression.replace("^", "**"), mode="eval")
+        tree = ast.parse(normalize_latex(expression), mode="eval")
     except SyntaxError as exc:
-        raise ValueError("表达式语法无效。请使用显式乘号，例如 2*x。") from exc
+        raise ValueError("LaTeX 表达式语法无效。") from exc
     return build_evaluator(tree.body)
 
 
@@ -185,23 +184,24 @@ def render_plot(payload: RenderRequest) -> RenderResult:
     figure = go.Figure()
     figure.add_scatter(
         x=x, y=y, mode="lines", connectgaps=False,
-        line={"color": "#1a7962", "width": 3},
+        line={"color": "#ffffff", "width": 3},
     )
     if single_points:
         figure.add_scatter(
             x=[point.x for point in single_points],
             y=[point.y for point in single_points],
-            mode="markers", marker={"color": "#1a7962", "size": 7},
+            mode="markers", marker={"color": "#ffffff", "size": 7},
         )
     figure.update_layout(
         template="plotly_white", showlegend=False,
+        paper_bgcolor="rgba(0, 0, 0, 0)", plot_bgcolor="rgba(0, 0, 0, 0)",
         margin={"l": 48, "r": 28, "t": 24, "b": 48},
-        font={"color": "#344a43", "size": 13},
+        font={"color": "#eee5ff", "size": 13},
         xaxis_title="x", yaxis_title="y",
     )
     axes = {
-        "showline": False, "gridcolor": "#e5eeea",
-        "zeroline": True, "zerolinecolor": "#526960", "zerolinewidth": 2,
+        "showline": False, "gridcolor": "rgba(225, 205, 255, 0.16)",
+        "zeroline": True, "zerolinecolor": "rgba(225, 205, 255, 0.6)", "zerolinewidth": 2,
         "rangemode": "tozero",
     }
     figure.update_xaxes(**axes)

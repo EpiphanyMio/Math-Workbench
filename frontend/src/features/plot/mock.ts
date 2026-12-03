@@ -1,6 +1,9 @@
 import type { PlotApi } from './api'
 
 const demoFunctions = {
+  [String.raw`\sin(x)`]: Math.sin,
+  [String.raw`\cos(x)`]: Math.cos,
+  'x^{2}': (x: number) => x * x,
   'sin(x)': Math.sin,
   'cos(x)': Math.cos,
   'x^2': (x: number) => x * x,
@@ -11,7 +14,7 @@ export const plotMockApi: PlotApi = {
     const fn = Object.hasOwn(demoFunctions, expression)
       ? demoFunctions[expression as keyof typeof demoFunctions]
       : undefined
-    if (!fn) throw new Error('演示模式支持 sin(x)、cos(x) 和 x^2。')
+    if (!fn) throw new Error(String.raw`演示模式支持 \sin(x)、\cos(x) 和 x^{2}。`)
     if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMin >= xMax) {
       throw new Error('请输入有效的横轴范围，下界须小于上界。')
     }

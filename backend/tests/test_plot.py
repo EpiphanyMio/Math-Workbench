@@ -50,12 +50,31 @@ class PlotApiTest(unittest.TestCase):
 
     def test_invalid_input(self):
         for response in (
-            self.sample("x.real"), self.sample("unknown(x)"), self.sample("2x"),
+            self.sample("x.real"), self.sample("unknown(x)"), self.sample(r"\frac{1}"),
             self.sample(" "), self.sample(xMin=1), self.sample(xMin="0"),
             self.sample(sampleCount=1), self.sample(sampleCount=2001),
             self.sample(sampleCount=2.5),
         ):
             self.assertEqual(response.status_code, 422)
+
+    def test_latex_fraction_power_root_and_implicit_multiplication(self):
+        response = self.sample(r"\frac{2x^{2}+\sqrt{4}}{2}", sampleCount=3)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["expression"], r"\frac{2x^{2}+\sqrt{4}}{2}")
+        self.assertEqual([point["y"] for point in response.json()["segments"][0]], [2, 1, 2])
+
+    def test_latex_trigonometry_and_discontinuity(self):
+        response = self.sample(r"\sin\left(\frac{\pi}{2}x\right)", sampleCount=3)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([point["y"] for point in response.json()["segments"][0]], [-1, 0, 1])
+        response = self.sample(r"\frac{1}{x}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["segments"]), 2)
+
+    def test_rejects_unknown_latex_commands_and_unbalanced_groups(self):
+        for expression in (r"\unknown{x}", r"\frac{x}{2", r"\sin", r"\sqrt{}"):
+            with self.subTest(expression=expression):
+                self.assertEqual(self.sample(expression).status_code, 422)
 
     def test_non_finite_json_number_returns_displayable_error(self):
         response = self.client.post(

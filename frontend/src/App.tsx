@@ -7,7 +7,7 @@ import { HomeView } from './features/home/HomeView'
 import { AppView } from './AppView'
 
 const modules = [
-  { id: 'plot', label: '函数绘图', description: '输入函数表达式并查看采样结果。' },
+  { id: 'plot', label: '函数绘图', description: '输入函数表达式并生成图像。' },
   { id: 'knowledge', label: '知识导航', description: '按章节查阅概念、定理和例题。' },
   { id: 'mistakes', label: '错题本', description: '查阅错题的题目、错因和正确解法。' },
 ] as const
@@ -28,13 +28,13 @@ export function App() {
   const page = useSyncExternalStore(subscribe, getPage)
   const pages = {
     home: <HomeView modules={modules} />,
-    plot: <PlotPage api={workbenchApi.plot} isDemoMode={isDemoMode} />,
+    plot: <PlotPage api={workbenchApi.plot} />,
     knowledge: <KnowledgePage api={workbenchApi.knowledge} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 
   return (
-    <AppView page={page} navigation={navigation} isDemoMode={isDemoMode}>
+    <AppView page={page} navigation={navigation} isDemoMode={isDemoMode && page !== 'plot'}>
       {pages[page]}
     </AppView>
   )
