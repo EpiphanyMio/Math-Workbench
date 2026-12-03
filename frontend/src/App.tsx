@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { isDemoMode, workbenchApi } from './api'
 import { PlotPage } from './features/plot'
 import { KnowledgePage } from './features/knowledge'
@@ -14,18 +15,50 @@ const modules = [
 
 const navigation = [{ id: 'home', label: '总览' }, ...modules] as const
 
-function subscribe(callback: () => void) {
-  window.addEventListener('hashchange', callback)
-  return () => window.removeEventListener('hashchange', callback)
-}
-
 function getPage() {
   const hash = window.location.hash.slice(1)
   return navigation.find((item) => item.id === hash)?.id ?? 'home'
 }
 
 export function App() {
-  const page = useSyncExternalStore(subscribe, getPage)
+  const [page, setPage] = useState(getPage)
+
+  useEffect(() => {
+    let displayedPage = getPage()
+    let waitingForSnapshot = false
+    setPage(displayedPage)
+
+    function updatePage() {
+      const nextPage = getPage()
+      if (waitingForSnapshot || nextPage === displayedPage) return
+
+      function commitPage() {
+        const main = document.getElementById('main-content')
+        const previousFocus = document.activeElement
+        const focusWasInPage = main?.contains(previousFocus)
+
+        waitingForSnapshot = false
+        displayedPage = getPage()
+        flushSync(() => setPage(displayedPage))
+
+        if (focusWasInPage && !previousFocus?.isConnected) {
+          main?.focus({ preventScroll: true })
+        }
+      }
+
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        commitPage()
+        return
+      }
+
+      waitingForSnapshot = true
+      document.startViewTransition(commitPage)
+    }
+
+    window.addEventListener('hashchange', updatePage)
+    return () => window.removeEventListener('hashchange', updatePage)
+  }, [])
+
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
