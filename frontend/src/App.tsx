@@ -15,37 +15,41 @@ const modules = [
 
 const navigation = [{ id: 'home', label: '总览' }, ...modules] as const
 
-const getHash = () => window.location.hash.slice(1)
+function getHash() {
+  return window.location.hash
+}
 
 function getPage(hash: string) {
-  const path = hash.split('?')[0]
-  return navigation.find((item) => item.id === path)?.id ?? 'home'
+  const route = hash.slice(1).split('?', 1)[0]
+  return navigation.find((item) => item.id === route)?.id ?? 'home'
 }
 
 export function App() {
   const [hash, setHash] = useState(getHash)
-  const page = getPage(hash)
-  const params = new URLSearchParams(hash.split('?')[1])
 
   useEffect(() => {
-    let displayedPage = getPage(getHash())
+    let displayedHash = getHash()
     let waitingForSnapshot = false
-    setHash(getHash())
+    setHash(displayedHash)
 
-    function updatePage() {
-      if (waitingForSnapshot) return
+    function updateRoute() {
       const nextHash = getHash()
-      if (getPage(nextHash) === displayedPage) { setHash(nextHash); return }
+      if (waitingForSnapshot || nextHash === displayedHash) return
 
-      function commitPage() {
+      if (getPage(nextHash) === getPage(displayedHash)) {
+        displayedHash = nextHash
+        setHash(displayedHash)
+        return
+      }
+
+      function commitRoute() {
         const main = document.getElementById('main-content')
         const previousFocus = document.activeElement
         const focusWasInPage = main?.contains(previousFocus)
 
         waitingForSnapshot = false
-        const latest = getHash()
-        displayedPage = getPage(latest)
-        flushSync(() => setHash(latest))
+        displayedHash = getHash()
+        flushSync(() => setHash(displayedHash))
 
         if (focusWasInPage && !previousFocus?.isConnected) {
           main?.focus({ preventScroll: true })
@@ -53,18 +57,21 @@ export function App() {
       }
 
       if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        commitPage()
+        commitRoute()
         return
       }
 
       waitingForSnapshot = true
-      document.startViewTransition(commitPage)
+      document.startViewTransition(commitRoute)
     }
 
-    window.addEventListener('hashchange', updatePage)
-    return () => window.removeEventListener('hashchange', updatePage)
+    window.addEventListener('hashchange', updateRoute)
+    return () => window.removeEventListener('hashchange', updateRoute)
   }, [])
 
+  const page = getPage(hash)
+  const queryStart = hash.indexOf('?')
+  const params = new URLSearchParams(queryStart === -1 ? '' : hash.slice(queryStart + 1))
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
