@@ -1,5 +1,8 @@
 .DS_Store
 
+# Editor workspace settings
+.vscode/
+
 # Frontend build and tooling
 node_modules/
 dist/
