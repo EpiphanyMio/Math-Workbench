@@ -96,17 +96,19 @@ export function AppView({ page, navigation, isDemoMode, children }: AppViewProps
         event.preventDefault()
         document.getElementById('main-content')?.focus()
       }}>跳到主要内容</a>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <a className={styles.brand} href="#home">Math Workbench</a>
-          <nav className={styles.navigation} aria-label="工作台导航">
-            {navigation.map(({ id, label }) => (
-              <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
-            ))}
-          </nav>
-          <span className={styles.mode}>{isDemoMode ? '演示数据' : '后端联调'}</span>
-        </div>
-      </header>
+      {!isHomePage && (
+        <header className={styles.header}>
+          <div className={styles.headerInner}>
+            <a className={styles.brand} href="#home">Math Workbench</a>
+            <nav className={styles.navigation} aria-label="工作台导航">
+              {navigation.map(({ id, label }) => (
+                <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
+              ))}
+            </nav>
+            <span className={styles.mode}>{isDemoMode ? '演示数据' : '后端联调'}</span>
+          </div>
+        </header>
+      )}
       <main ref={mainRef} className={`${styles.main} ${mainStyle}`.trim()} id="main-content" tabIndex={isHomePage ? 0 : -1}>
         <div key={page} className={supportsPageTransitions ? undefined : styles.pageEnter}>
           {children}
