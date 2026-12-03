@@ -111,7 +111,7 @@ export function App() {
 
   return (
     <>
-      <AppView page={page} navigation={navigation} isDemoMode={isDemoMode && page !== 'plot'}>
+      <AppView page={page} navigation={navigation} isDemoMode={isDemoMode && page !== 'plot' && page !== 'mistakes'}>
         {pages[page]}
       </AppView>
       {openingTool && (

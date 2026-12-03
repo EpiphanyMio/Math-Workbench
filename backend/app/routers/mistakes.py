@@ -1,5 +1,5 @@
 from typing import Annotated, Literal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -20,6 +20,7 @@ class Changes(BaseModel):
     status: Status | None = None
     topicIds: list[Text] | None = None
     tags: list[Text] | None = None
+    knowledgeIds: list[int] | None = None
     topicId: Text | None = None  # Existing single-topic clients.
 
 
@@ -32,6 +33,7 @@ class NewMistake(BaseModel):
     status: Status = "pending"
     topicIds: list[Text] = Field(default_factory=list)
     tags: list[Text] = Field(default_factory=list)
+    knowledgeIds: list[int] = Field(default_factory=list)
     topicId: Text | None = None  # Existing single-topic clients.
 
 
@@ -43,6 +45,7 @@ class MistakeRecord(BaseModel):
     reason: str
     topicIds: list[str]
     tags: list[str]
+    knowledgeIds: list[int]
     topicId: str | None
     status: Status
 
@@ -76,6 +79,33 @@ def topics():
     return topic_catalog()
 
 
+class KnowledgeOption(BaseModel):
+    id: int
+    title: str
+    frontendLinkId: str | None
+
+
+@router.get("/knowledge", response_model=list[KnowledgeOption])
+def knowledge_options():
+    with database() as db:
+        return [dict(row) for row in db.execute("""
+            SELECT id, title, frontend_link_id AS frontendLinkId
+            FROM knowledge_table WHERE TRIM(title) <> '' ORDER BY id
+        """)]
+
+
+def set_knowledge(db, entry_id, ids):
+    if ids is None:
+        raise HTTPException(422, "请使用空数组清空关联知识。")
+    valid = {row[0] for row in db.execute("SELECT id FROM knowledge_table WHERE TRIM(title) <> ''")}
+    if set(ids) - valid:
+        raise HTTPException(422, "所选关联知识不存在，请重新选择。")
+    db.execute("DELETE FROM knowledge_mistake_relation_table WHERE mistake_id=?", (entry_id,))
+    db.executemany("""
+        INSERT INTO knowledge_mistake_relation_table (mistake_id, knowledge_id) VALUES (?,?)
+    """, [(entry_id, knowledge_id) for knowledge_id in dict.fromkeys(ids)])
+
+
 @router.get("", response_model=list[MistakeRecord])
 def list_mistakes(topicId: str | None = None, tag: str | None = None):
     with database() as db:
@@ -85,7 +115,6 @@ def list_mistakes(topicId: str | None = None, tag: str | None = None):
 @router.post("", status_code=201, response_model=MistakeRecord)
 def create_mistake(body: NewMistake, response: Response,
                    idempotency_key: Annotated[UUID | None, Header()] = None):
-    entry_id = str(uuid4())
     title = body.title or body.question.splitlines()[0][:60]
     with database(write=True) as db:
         if idempotency_key is not None:
@@ -97,12 +126,17 @@ def create_mistake(body: NewMistake, response: Response,
                     raise HTTPException(410, "该草稿对应的错题已被删除。请重新新建。")
                 response.status_code = 200
                 return existing[0]
-            db.execute("INSERT INTO mistake_creation_keys VALUES (?,?)", (key, entry_id))
         topic_ids = selected_topics(body, [])
-        db.execute("INSERT INTO mistakes VALUES (?,?,?,?,?,?)",
-                   (entry_id, title, body.question, body.reason, body.solution, body.status))
+        entry_id = str(db.execute(
+            "INSERT INTO mistake_table (title, solution, reason) VALUES (?,?,?)",
+            (title, body.solution, body.reason or None),
+        ).lastrowid)
+        db.execute("INSERT INTO mistake_details VALUES (?,?,?)", (entry_id, body.question, body.status))
+        if idempotency_key is not None:
+            db.execute("INSERT INTO mistake_creation_keys VALUES (?,?)", (key, entry_id))
         set_topics(db, entry_id, topic_ids)
         set_tags(db, entry_id, body.tags)
+        set_knowledge(db, entry_id, body.knowledgeIds)
         return read_entries(db, entry_id=entry_id)[0]
 
 
@@ -113,27 +147,35 @@ def update_mistake(entry_id: str, body: Changes):
         if not entries:
             raise HTTPException(404, "这条错题不存在。")
         entry = entries[0]
-        changes = body.model_dump(exclude_unset=True, exclude={"topicIds", "topicId", "tags"})
+        changes = body.model_dump(exclude_unset=True, exclude={"topicIds", "topicId", "tags", "knowledgeIds"})
         if any(value is None for value in changes.values()):
             raise HTTPException(422, "请提供有效的字段值。")
         entry.update(changes)
         entry["title"] = entry["title"] or entry["question"].splitlines()[0][:60]
         topics = selected_topics(body, entry["topicIds"])
-        db.execute("""UPDATE mistakes SET title=:title, question=:question, reason=:reason,
-                   solution=:solution, status=:status WHERE id=:id""", entry)
+        db.execute("""UPDATE mistake_table SET title=:title, reason=NULLIF(:reason, ''),
+                   solution=:solution WHERE id=:id""", entry)
+        db.execute("""
+            INSERT INTO mistake_details (id, question, status) VALUES (:id, :question, :status)
+            ON CONFLICT(id) DO UPDATE SET question=excluded.question, status=excluded.status
+        """, entry)
         if topics != entry["topicIds"]:
             set_topics(db, entry_id, topics)
         if "tags" in body.model_fields_set:
             if body.tags is None:
                 raise HTTPException(422, "请使用空数组清空标签。")
             set_tags(db, entry_id, body.tags)
+        if "knowledgeIds" in body.model_fields_set:
+            set_knowledge(db, entry_id, body.knowledgeIds)
         return read_entries(db, entry_id=entry_id)[0]
 
 
 @router.delete("/{entry_id}", status_code=204)
 def delete_mistake(entry_id: str):
     with database(write=True) as db:
-        if db.execute("DELETE FROM mistakes WHERE id=?", (entry_id,)).rowcount == 0:
+        # Existing link tables may use a foreign key without ON DELETE CASCADE.
+        db.execute("DELETE FROM knowledge_mistake_relation_table WHERE mistake_id=?", (entry_id,))
+        if db.execute("DELETE FROM mistake_table WHERE id=?", (entry_id,)).rowcount == 0:
             raise HTTPException(404, "这条错题不存在。")
     return Response(status_code=204)
 
@@ -153,7 +195,7 @@ class NoteRecord(NoteBody):
 
 
 def require_mistake(db, entry_id: str):
-    if not db.execute("SELECT 1 FROM mistakes WHERE id=?", (entry_id,)).fetchone():
+    if not db.execute("SELECT 1 FROM mistake_table WHERE id=?", (entry_id,)).fetchone():
         raise HTTPException(404, "这条错题不存在。")
 
 
