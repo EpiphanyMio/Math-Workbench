@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { AccordionGallery } from './AccordionGallery'
+import type { ToolOpeningDetails } from './ToolOpening'
 import atomLogo from './atom-logo.svg'
 import knowledgeCover from './knowledge-cover.webp'
 import mistakesCover from './mistakes-cover.webp'
@@ -56,7 +57,12 @@ function TypedTitle() {
 
 type ModuleLink = { id: keyof typeof toolCovers; label: string; description: string }
 
-export function HomeView({ modules }: { modules: readonly ModuleLink[] }) {
+type HomeViewProps = {
+  modules: readonly ModuleLink[]
+  onOpenTool: (tool: ToolOpeningDetails) => void
+}
+
+export function HomeView({ modules, onOpenTool }: HomeViewProps) {
   return (
     <>
       <section className={styles.hero} id="home" aria-labelledby="home-title">
@@ -89,6 +95,7 @@ export function HomeView({ modules }: { modules: readonly ModuleLink[] }) {
           <h2 id="home-tools-title">学习工具</h2>
           <AccordionGallery
             labelledBy="home-tools-title"
+            onOpenTool={onOpenTool}
             items={modules.map(({ id, label, description }) => ({
               href: `#${id}`,
               label,

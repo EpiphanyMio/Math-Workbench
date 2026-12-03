@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import type { ToolOpeningDetails } from './ToolOpening'
 import styles from './accordionGallery.module.css'
 
 type GalleryItem = { href: string; label: string; description: string; image: string }
@@ -7,13 +8,13 @@ type GalleryItem = { href: string; label: string; description: string; image: st
 type AccordionGalleryProps = {
   items: readonly GalleryItem[]
   labelledBy: string
+  onOpenTool: (tool: ToolOpeningDetails) => void
 }
 
-export function AccordionGallery({ items, labelledBy }: AccordionGalleryProps) {
+export function AccordionGallery({ items, labelledBy, onOpenTool }: AccordionGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0)
   const previousIndex = useRef(activeIndex)
   const panels = useRef<(HTMLAnchorElement | null)[]>([])
-  const touchPreview = useRef<number | null>(null)
   const descriptionId = useId()
   const count = items.length
 
@@ -58,17 +59,17 @@ export function AccordionGallery({ items, labelledBy }: AccordionGalleryProps) {
           onPointerEnter={(event) => {
             if (event.pointerType === 'mouse') setActiveIndex(index)
           }}
-          onPointerDown={(event) => {
-            // A tap can focus the link before the click event arrives.
-            touchPreview.current = event.pointerType !== 'mouse' && index !== activeIndex ? index : null
-          }}
-          onPointerCancel={() => { touchPreview.current = null }}
           onClick={(event) => {
-            if (event.detail > 0 && touchPreview.current === index) {
-              event.preventDefault()
-              setActiveIndex(index)
-            }
-            touchPreview.current = null
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+              event.shiftKey || event.altKey || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+            event.preventDefault()
+            onOpenTool({
+              href: item.href,
+              image: item.image,
+              bounds: event.currentTarget.getBoundingClientRect(),
+              sourceHash: window.location.hash,
+            })
           }}
           onFocus={() => setActiveIndex(index)}
           onKeyDown={(event) => {
