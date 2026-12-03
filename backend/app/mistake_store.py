@@ -25,31 +25,45 @@ def topic_catalog():
 
 @contextmanager
 def database(*, write=False):
-    path = Path(os.environ.get("MISTAKES_DB_PATH", BACKEND / "local/mistakes.sqlite3"))
+    path = Path(os.environ.get("MISTAKES_DB_PATH", BACKEND.parent / "math-workbench-data.sqlite"))
     path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path, timeout=10)) as db:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript("""
-            CREATE TABLE IF NOT EXISTS mistakes (
-                id TEXT PRIMARY KEY, title TEXT NOT NULL, question TEXT NOT NULL,
-                reason TEXT NOT NULL, solution TEXT NOT NULL,
+            CREATE TABLE IF NOT EXISTS mistake_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL,
+                solution TEXT NOT NULL, reason TEXT
+            );
+            CREATE TABLE IF NOT EXISTS knowledge_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, chapter TEXT NOT NULL,
+                section TEXT, subsection TEXT, type TEXT, title TEXT, frontend_link_id TEXT UNIQUE
+            );
+            CREATE TABLE IF NOT EXISTS knowledge_mistake_relation_table (
+                id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                knowledge_id INTEGER NOT NULL REFERENCES knowledge_table(id),
+                mistake_id INTEGER NOT NULL REFERENCES mistake_table(id),
+                UNIQUE (knowledge_id, mistake_id)
+            );
+            CREATE TABLE IF NOT EXISTS mistake_details (
+                id INTEGER PRIMARY KEY REFERENCES mistake_table(id) ON DELETE CASCADE,
+                question TEXT NOT NULL,
                 status TEXT NOT NULL CHECK (status IN ('pending','reviewed'))
             );
             CREATE TABLE IF NOT EXISTS mistake_topics (
-                mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+                mistake_id INTEGER NOT NULL REFERENCES mistake_table(id) ON DELETE CASCADE,
                 topic_id TEXT NOT NULL, position INTEGER NOT NULL,
                 PRIMARY KEY (mistake_id, topic_id)
             );
             CREATE TABLE IF NOT EXISTS mistake_tags (
-                mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+                mistake_id INTEGER NOT NULL REFERENCES mistake_table(id) ON DELETE CASCADE,
                 tag TEXT NOT NULL, PRIMARY KEY (mistake_id, tag)
             );
             CREATE TABLE IF NOT EXISTS mistake_creation_keys (
                 request_key TEXT PRIMARY KEY, mistake_id TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS mistake_notes (
-                mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+                mistake_id INTEGER NOT NULL REFERENCES mistake_table(id) ON DELETE CASCADE,
                 id TEXT NOT NULL, body TEXT NOT NULL, field TEXT, start INTEGER, quote TEXT,
                 PRIMARY KEY (mistake_id, id)
             );
@@ -61,9 +75,16 @@ def database(*, write=False):
 
 def read_entries(db, *, entry_id=None, topic_id=None, tag=None):
     query = """
-        SELECT m.*, t.topic_id, (SELECT json_group_array(tag) FROM
+        SELECT CAST(m.id AS TEXT) AS id, m.title, m.solution,
+            COALESCE(m.reason, '') AS reason, COALESCE(d.question, m.title) AS question,
+            COALESCE(d.status, 'pending') AS status, t.topic_id,
+            (SELECT json_group_array(knowledge_id) FROM (
+                SELECT knowledge_id FROM knowledge_mistake_relation_table
+                WHERE mistake_id=m.id ORDER BY knowledge_id
+            )) AS knowledge_json, (SELECT json_group_array(tag) FROM
             (SELECT tag FROM mistake_tags WHERE mistake_id=m.id ORDER BY rowid)
-        ) AS tags_json FROM mistakes m
+        ) AS tags_json FROM mistake_table m
+        LEFT JOIN mistake_details d ON m.id=d.id
         LEFT JOIN mistake_topics t ON m.id=t.mistake_id
     """
     clauses, args = [], []
@@ -83,8 +104,10 @@ def read_entries(db, *, entry_id=None, topic_id=None, tag=None):
     for row in rows:
         key = row["id"]
         if key not in entries:
-            entries[key] = {field: row[field] for field in row.keys() if field not in ("topic_id", "tags_json")}
+            entries[key] = {field: row[field] for field in row.keys()
+                            if field not in ("topic_id", "tags_json", "knowledge_json")}
             entries[key]["tags"] = json.loads(row["tags_json"])
+            entries[key]["knowledgeIds"] = json.loads(row["knowledge_json"])
             entries[key].update(topicIds=[], topicId=row["topic_id"])
         if row["topic_id"] is not None:
             entries[key]["topicIds"].append(row["topic_id"])

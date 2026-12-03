@@ -16,7 +16,7 @@ function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake
   const solution = input.solution.trim()
   if (!question || !solution) throw new Error('请填写题目和正确答案。')
   const tags = [...new Set((input.tags ?? []).map(tag => tag.trim()).filter(Boolean))]
-  return { id, question, solution, tags, title: input.title?.trim() || question.split('\n')[0].slice(0, 60),
+  return { id, question, solution, tags, knowledgeIds: input.knowledgeIds ?? [], title: input.title?.trim() || question.split('\n')[0].slice(0, 60),
     reason: input.reason?.trim() ?? '', status: input.status ?? 'pending', topicIds, topicId: topicIds[0] ?? null }
 }
 
@@ -37,6 +37,7 @@ function readNotes(id: string): Note[] {
 }
 
 export const mistakesMockApi: MistakesApi = {
+  async knowledgeOptions() { return [] },
   chapters: knowledgeMockApi.listChapters,
   async notes(id) { return readNotes(id) },
   async saveNote(id, note) {

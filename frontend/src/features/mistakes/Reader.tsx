@@ -1,12 +1,11 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { knowledgeLinks } from '../knowledge/links'
 import type { Mistake, NoteField } from './api'
 import { AnnotatedText } from './AnnotatedText'
 import { Editor } from './Editor'
-import { MistakeTitle } from './MistakeTitle'
 import { MathText } from './MathText'
 import { Annotations, TitleNotes } from './Notes'
 import { readSetting, replaceRoute, returnToList, saveSetting, visitKnowledge, withNotebookOrigin } from './readerRoute'
+import { useResource } from '../../api/useResource'
 import type { MistakesViewProps } from './view-props'
 import ui from '../../ui.module.css'
 import styles from './view.module.css'
@@ -30,9 +29,9 @@ export function Reader({ p, item }: Props) {
     setSize(value)
     saveSetting(localStorage, 'readerSize', String(value))
   }
-  const filtered = !!(p.topicFilter || p.tagFilter || p.pendingOnly || p.query.trim())
+  const filtered = !!(p.pendingOnly || p.query.trim())
   const all = p.route.has('all')
-  const choices = all ? p.entries ?? [] : [...new Set(p.groups.flatMap(chapter => chapter.items))]
+  const choices = all ? p.entries ?? [] : p.mistakes ?? []
   const index = choices.findIndex(row => row.id === item.id)
   function select(id: string) {
     if (p.busy) return
@@ -58,7 +57,7 @@ export function Reader({ p, item }: Props) {
         </div>
         {choices.map(row => <button key={row.id} className={styles.menuItem} aria-current={row.id === item.id ? 'page' : undefined}
           disabled={p.busy} onClick={() => select(row.id)}>
-          <MistakeTitle {...row} /><small>{row.status === 'pending' ? '待复习' : '已复习'}</small>
+          <MathText text={row.question} excerpt inline /><small>{row.status === 'pending' ? '待复习' : '已复习'}</small>
         </button>)}
       </nav>}
       <section className={styles.paper} aria-label="当前错题" style={{ '--reading-size': size + 'px' } as CSSProperties}>
@@ -76,8 +75,6 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
   const [redo, setRedo] = useState(() => readSetting(sessionStorage, scratchKey) !== null)
   const [scratch, setScratch] = useState(() => readSetting(sessionStorage, scratchKey) || '')
   const [answers, setAnswers] = useState(false)
-  const names = p.topicLabels
-  const links = new Map(knowledgeLinks(p.chapters).flatMap(section => [...section.topics]))
   function startRedo() {
     setRedo(true); setAnswers(false)
     saveSetting(sessionStorage, scratchKey, scratch)
@@ -97,12 +94,10 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
     return <div className={styles.readingText}><AnnotatedText field={field} text={item[field]} /></div>
   }
   return <Annotations item={item} api={p.api} redo={redo} answers={answers} font={font}><article className={styles.entry} aria-label="错题正文">
-    <h1><MistakeTitle {...item} /><TitleNotes /></h1>
     <div className={styles.row}><span className={ui.muted}>{item.status === 'pending' ? '待复习' : '已复习'}</span>
-      {item.tags.map(tag => <button key={tag} className={styles.chip} title={'筛选标签：' + tag}
-        onClick={() => replaceRoute({ item: '', all: '', tag })}>{tag}</button>)}
-      {item.topicIds.filter(id => names.has(id)).map(id => <a key={id} className={styles.topic} href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: links.get(id) ?? id }))} onClick={visitKnowledge}>{names.get(id)} ↗</a>)}
+      <TitleNotes />
     </div>
+    {item.knowledgeIds.length > 0 && <RelatedKnowledge api={p.api} ids={item.knowledgeIds} />}
     {p.error && <p role="alert" className={ui.error}>{p.error}</p>}
     {p.editor?.id === item.id && <Editor key={p.editor.key} {...p} />}
     <h2>{redo ? '重做错题' : '题目'}</h2>
@@ -121,4 +116,19 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
         <button className={styles.danger} onClick={remove}>直接删除</button></>}
     </fieldset>
   </article></Annotations>
+}
+
+function RelatedKnowledge({ api, ids }: { api: MistakesViewProps['api']; ids: number[] }) {
+  const { data, error } = useResource(api.knowledgeOptions)
+  const selected = data?.filter(option => ids.includes(option.id))
+  return <div className={styles.row} aria-label="關聯知識">
+    <span className={ui.muted}>關聯知識</span>
+    {error && <span role="alert" className={ui.error}>{error}</span>}
+    {!data && !error && <span role="status">正在載入…</span>}
+    {selected?.map(({ id, title, frontendLinkId }) => frontendLinkId
+      ? <a key={id} className={styles.topic}
+        href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: frontendLinkId }))}
+        onClick={visitKnowledge}>{title} ↗</a>
+      : <span key={id}>{title}</span>)}
+  </div>
 }

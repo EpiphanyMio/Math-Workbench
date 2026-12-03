@@ -5,6 +5,7 @@ export type NotebookChapter = Chapter
 
 export type MistakeStatus = 'pending' | 'reviewed'
 export type MistakeTopic = { id: string; title: string; keywords: string[] }
+export type KnowledgeOption = { id: number; title: string; frontendLinkId: string | null }
 
 export type Mistake = {
   id: string
@@ -13,14 +14,15 @@ export type Mistake = {
   reason: string
   solution: string
   topicIds: string[]
+  knowledgeIds: number[]
   tags: string[]
   topicId: string | null
   status: MistakeStatus
 }
 
-export type MistakeDraft = Pick<Mistake, 'title' | 'question' | 'reason' | 'solution' | 'topicIds' | 'tags'>
+export type MistakeDraft = Pick<Mistake, 'question' | 'reason' | 'solution' | 'knowledgeIds'>
 export type MistakeInput = Pick<Mistake, 'question' | 'solution'> &
-  Partial<Pick<Mistake, 'title' | 'reason' | 'topicIds' | 'tags' | 'status'>> & { topicId?: string }
+  Partial<Pick<Mistake, 'title' | 'reason' | 'topicIds' | 'tags' | 'status' | 'knowledgeIds'>> & { topicId?: string }
 
 export type NoteField = 'question' | 'reason' | 'solution'
 export type Anchor = { field: NoteField; start: number; quote: string }
@@ -29,6 +31,7 @@ export type Note = { id: string; body: string; anchor: Anchor | null }
 const notesPath = (id: string) => '/mistakes/' + encodeURIComponent(id) + '/notes'
 
 export type MistakesApi = {
+  knowledgeOptions: (signal?: AbortSignal) => Promise<KnowledgeOption[]>
   chapters: (signal?: AbortSignal) => Promise<NotebookChapter[]>
   notes: (id: string, signal?: AbortSignal) => Promise<Note[]>
   saveNote: (id: string, note: Note) => Promise<Note>
@@ -41,6 +44,7 @@ export type MistakesApi = {
 }
 
 export const mistakesHttpApi: MistakesApi = {
+  knowledgeOptions: (signal) => request<KnowledgeOption[]>('/mistakes/knowledge', { signal }),
   chapters: knowledgeHttpApi.listChapters,
   notes: (id, signal) => request<Note[]>(notesPath(id), { signal }),
   saveNote: (id, note) => request<Note>(notesPath(id) + '/' + encodeURIComponent(note.id), {
