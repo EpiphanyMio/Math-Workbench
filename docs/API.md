@@ -50,7 +50,7 @@
     "title": "一元函数微分学及其应用",
     "sections": [
       {
-        "id": "mean-value-theorems",
+        "id": "ch2-sec4",
         "number": "4",
         "title": "微分中值定理及其应用",
         "topics": [
@@ -85,11 +85,11 @@
 
 `GET /api/v1/knowledge/sections/{sectionId}` 使用目录中的节 ID 查询小节。响应的 `theorems` 和 `notes` 分别按目录顺序返回定理和笔记。定理正文来自 `backend/app/data/knowledge/theorems/{topicId}.md`，笔记来自同级的 `topics/{topicId}.md` 或目录摘要。
 
-`GET /api/v1/knowledge/sections/mean-value-theorems` 的 `200` 响应示例
+`GET /api/v1/knowledge/sections/ch2-sec4` 的 `200` 响应示例
 
 ```json
 {
-  "id": "mean-value-theorems",
+  "id": "ch2-sec4",
   "title": "微分中值定理及其应用",
   "theorems": [
     {

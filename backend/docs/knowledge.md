@@ -29,7 +29,7 @@ uv run uvicorn app.main:app --reload
     "number": "2",
     "sections": [
       {
-        "id": "mean-value-theorems",
+        "id": "ch2-sec4",
         "title": "微分中值定理及其应用",
         "number": "4",
         "topics": [
@@ -52,13 +52,13 @@ uv run uvicorn app.main:app --reload
 
 ## 小节内容
 
-`GET /api/v1/knowledge/sections/{sectionId}` 使用目录中节的 `id` 查询，例如 `mean-value-theorems`。返回该节的 `id`、`title`、`theorems` 和 `notes`。两个数组各自保持目录中的条目顺序。
+`GET /api/v1/knowledge/sections/{sectionId}` 使用目录中节的 `id` 查询，例如 `ch2-sec4`。返回该节的 `id`、`title`、`theorems` 和 `notes`。两个数组各自保持目录中的条目顺序。
 
 **成功响应（节选）**
 
 ```json
 {
-  "id": "mean-value-theorems",
+  "id": "ch2-sec4",
   "title": "微分中值定理及其应用",
   "theorems": [
     {
@@ -92,6 +92,8 @@ uv run uvicorn app.main:app --reload
 新增条目时在目录中分配全局唯一的 `id`，正文文件用同一个 ID 命名。调整标题、编号或顺序时保留已有 ID，错题本用它维护关联。
 
 ## 前端串接
+
+前端直达链接使用教材编号。小节链接形如 `#knowledge?section=ch2-sec-4`，定理链接形如 `#knowledge?knowledge=ch2-sec-4-theorem-3`，普通条目用 `-topic-<序号>`。定理和普通条目分别按本节目录顺序从 1 编号。前端将链接编号映射回接口使用的目录 ID。
 
 进入知识导航时加载目录，选中小节后再请求详情。页面优先展示定理，仅有笔记的小节默认展开笔记。展开某条定理的「相关错题」时，用同一个 `topicId` 筛选错题，例如 `GET /api/v1/mistakes?topicId=lagrange-mean-value-theorem`。
 

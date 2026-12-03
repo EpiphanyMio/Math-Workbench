@@ -19,17 +19,21 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener('hashchange', callback)
 }
 
-function getPage() {
-  const hash = window.location.hash.slice(1)
-  return navigation.find((item) => item.id === hash)?.id ?? 'home'
+function getHash() {
+  return window.location.hash
 }
 
 export function App() {
-  const page = useSyncExternalStore(subscribe, getPage)
+  const hash = useSyncExternalStore(subscribe, getHash)
+  const queryStart = hash.indexOf('?')
+  const route = hash.slice(1, queryStart === -1 ? undefined : queryStart)
+  const page = navigation.find((item) => item.id === route)?.id ?? 'home'
+  const params = new URLSearchParams(queryStart === -1 ? '' : hash.slice(queryStart + 1))
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
-    knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes} />,
+    knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes}
+      topicId={params.get('knowledge')} sectionId={params.get('section')} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 

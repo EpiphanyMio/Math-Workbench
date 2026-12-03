@@ -30,6 +30,9 @@
 .detail h2, .theorem h4, .note h4 { margin: 0; }
 .notes { margin-top: 1rem; }
 .note { margin-top: 1rem; }
+.note, .theorem { scroll-margin-top: 1rem; }
+.topicLink { text-underline-offset: .2em; }
+.topicLink:hover { color: var(--color-accent); }
 
 .theorem {
   padding: 1rem 0;

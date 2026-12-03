@@ -5,6 +5,7 @@ export type KnowledgeViewProps = {
   chapters?: readonly Chapter[]
   error?: string
   loading: boolean
+  missingTopic: boolean
   selectedSectionId?: string
   onSelectSection: (sectionId: string) => void
   children?: ReactNode
