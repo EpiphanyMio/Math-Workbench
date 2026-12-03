@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { knowledgeLink } from '../knowledge/api'
+import { knowledgeLinks } from '../knowledge/links'
 import type { Mistake, NoteField } from './api'
 import { AnnotatedText } from './AnnotatedText'
 import { Editor } from './Editor'
 import { MistakeTitle } from './MistakeTitle'
 import { MathText } from './MathText'
 import { Annotations, TitleNotes } from './Notes'
-import { readSetting, replaceRoute, returnToList, saveSetting, visitKnowledge } from './readerRoute'
+import { readSetting, replaceRoute, returnToList, saveSetting, visitKnowledge, withNotebookOrigin } from './readerRoute'
 import type { MistakesViewProps } from './view-props'
 import ui from '../../ui.module.css'
 import styles from './view.module.css'
@@ -77,6 +77,7 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
   const [scratch, setScratch] = useState(() => readSetting(sessionStorage, scratchKey) || '')
   const [answers, setAnswers] = useState(false)
   const names = new Map(p.topics.map(t => [t.id, t.title]))
+  const links = new Map(knowledgeLinks(p.chapters).flatMap(section => [...section.topics]))
   function startRedo() {
     setRedo(true); setAnswers(false)
     saveSetting(sessionStorage, scratchKey, scratch)
@@ -100,7 +101,7 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
     <div className={styles.row}><span className={ui.muted}>{item.status === 'pending' ? '待复习' : '已复习'}</span>
       {item.tags.map(tag => <button key={tag} className={styles.chip} title={'筛选标签：' + tag}
         onClick={() => replaceRoute({ item: '', all: '', tag })}>{tag}</button>)}
-      {item.topicIds.map(id => names.has(id) ? <a key={id} className={styles.topic} href={knowledgeLink(id)} onClick={visitKnowledge}>{names.get(id)} ↗</a>
+      {item.topicIds.map(id => names.has(id) ? <a key={id} className={styles.topic} href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: links.get(id) ?? id }))} onClick={visitKnowledge}>{names.get(id)} ↗</a>
         : <span key={id} className={ui.muted}>{id}（已移出教材）</span>)}
     </div>
     {p.error && <p role="alert" className={ui.error}>{p.error}</p>}

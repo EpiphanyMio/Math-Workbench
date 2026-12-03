@@ -1,10 +1,7 @@
 import { request } from '../../api/request'
-import { knowledgeHttpApi, type Chapter, type Section } from '../knowledge/api'
+import { knowledgeHttpApi, type Chapter } from '../knowledge/api'
 
-export type NotebookChapter = Omit<Chapter, 'sections'> & {
-  number?: string
-  sections?: (Section & { number?: string })[]
-}
+export type NotebookChapter = Chapter
 
 export type MistakeStatus = 'pending' | 'reviewed'
 export type MistakeTopic = { id: string; title: string; keywords: string[] }

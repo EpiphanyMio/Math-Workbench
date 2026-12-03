@@ -4,14 +4,9 @@ export type SectionGroup = { id: string; title: string; items: Mistake[] }
 export type ChapterGroup = SectionGroup & { sections: SectionGroup[] }
 
 export function chapterIndex(chapters: NotebookChapter[]) {
-  return chapters.map((chapter, index) => {
-    // The demo catalogue stores its topics directly in the chapter.
-    const number = chapter.number ?? (chapter.topics?.length ? String(index + 1) : '')
-    const title = number ? '第' + number + '章 ' + chapter.title : chapter.title
-    const sections = chapter.sections?.length ? chapter.sections : (chapter.topics ?? []).map(topic => ({
-      id: topic.id, title: topic.title, number: '', topics: [topic],
-    }))
-    return { id: chapter.id, title, sections: sections.map(section => ({
+  return chapters.map(chapter => {
+    const title = chapter.number ? '第' + chapter.number + '章 ' + chapter.title : chapter.title
+    return { id: chapter.id, title, sections: chapter.sections.map(section => ({
       id: section.id, title: section.number ? '第' + section.number + '节 ' + section.title : section.title,
       topicIds: new Set(section.topics.map(topic => topic.id)),
     })) }

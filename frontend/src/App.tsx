@@ -25,7 +25,7 @@ function getPage(hash: string) {
 export function App() {
   const [hash, setHash] = useState(getHash)
   const page = getPage(hash)
-  const topicId = new URLSearchParams(hash.split('?')[1]).get('topic')
+  const params = new URLSearchParams(hash.split('?')[1])
 
   useEffect(() => {
     let displayedPage = getPage(getHash())
@@ -68,7 +68,8 @@ export function App() {
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,
-    knowledge: <KnowledgePage api={workbenchApi.knowledge} topicId={topicId} />,
+    knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes}
+      topicId={params.get('knowledge') ?? params.get('topic')} sectionId={params.get('section')} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 

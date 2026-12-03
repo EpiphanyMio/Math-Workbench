@@ -144,7 +144,7 @@ export function useMistakes(api: MistakesApi) {
   const groups = useMemo(() => groupMistakes(mistakes ?? [], index), [mistakes, index])
   const suggestions = editor ? recommendTopics(editor.draft, topics) : []
   return {
-    api, entries, route, mistakes, groups, query, topics, loading: !entries && !loadError, error: error || loadError || undefined, busy,
+    api, entries, route, mistakes, groups, query, topics, chapters, loading: !entries && !loadError, error: error || loadError || undefined, busy,
     topicFilter, pendingOnly, onTopicFilter: (topic: string) => replaceRoute({ topic }),
     onPendingOnly: (enabled: boolean) => replaceRoute({ pending: enabled ? '1' : '' }),
     tags: [...new Set(entries?.flatMap(entry => entry.tags))].sort(),

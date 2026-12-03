@@ -1,37 +1,89 @@
+import { useCallback, useEffect, useState } from 'react'
 import { useResource } from '../../api/useResource'
-import { useCallback } from 'react'
-import { MathText } from '../mistakes/MathText'
-import { backToReader, notebookOrigin, withNotebookOrigin } from '../mistakes/readerRoute'
-import ui from '../../ui.module.css'
-import type { KnowledgeApi } from './api'
-import { KnowledgeView } from './View'
+import type { MistakesApi } from '../mistakes/api'
+import type { KnowledgeApi, Section, Theorem } from './api'
+import { withNotebookOrigin } from '../mistakes/readerRoute'
+import { knowledgeLinks } from './links'
+import { KnowledgeView, RelatedMistakesView, SectionView, TheoremView } from './View'
 
-function KnowledgeDirectory({ api }: { api: KnowledgeApi }) {
+export function KnowledgePage({ api, mistakesApi, topicId, sectionId }: {
+  api: KnowledgeApi
+  mistakesApi: MistakesApi
+  topicId: string | null
+  sectionId: string | null
+}) {
   const { data: chapters, error } = useResource(api.listChapters)
+  const topicLink = topicId === 'least-upper-bound-axiom' ? 'supremum-existence-theorem' : topicId
+  const sectionLink = sectionId === 'mean-value-theorems' ? 'ch2-sec-4' : sectionId
+  const sections = knowledgeLinks(chapters)
+  const target = topicLink ? sections.flatMap(item => [...item.topics].map(([id, slug]) => ({ item, id, slug })))
+    .find(link => link.slug === topicLink || link.id === topicLink) : undefined
+  const selected = target?.item ?? sections.find(item => item.slug === sectionLink || item.section.id === sectionLink) ?? sections[0]
 
-  const origin = notebookOrigin()
-  return <>{origin && <nav aria-label="错题导航"><a href={origin} onClick={backToReader}>返回错题本</a></nav>}
-    <KnowledgeView chapters={chapters} error={error} loading={!error && !chapters} /></>
+  return (
+    <KnowledgeView chapters={chapters} error={error} loading={!error && !chapters}
+      missingTopic={!!(chapters && topicId && !target)}
+      selectedSectionId={selected?.section.id} onSelectSection={id => {
+        const item = sections.find(item => item.section.id === id)
+        if (item) window.location.hash = withNotebookOrigin('#knowledge?' + new URLSearchParams({ section: item.slug }))
+      }}>
+      {selected && <SectionContent key={selected.section.id} section={selected.section}
+        topicLinks={selected.topics} targetId={target?.id ?? null} api={api} mistakesApi={mistakesApi} />}
+    </KnowledgeView>
+  )
 }
 
-function Article({ api, id }: { api: KnowledgeApi; id: string }) {
-  const load = useCallback((signal: AbortSignal) => api.getTopic(id, signal), [api, id])
+function SectionContent({ section, topicLinks, targetId, api, mistakesApi }: {
+  section: Section
+  topicLinks: ReadonlyMap<string, string>
+  targetId: string | null
+  api: KnowledgeApi
+  mistakesApi: MistakesApi
+}) {
+  const load = useCallback((signal: AbortSignal) => api.getSection(section.id, signal), [api, section.id])
   const { data, error } = useResource(load)
-  return <section aria-label="知识点详情">
-    <nav aria-label="知识点导航"><a href={withNotebookOrigin('#knowledge')}>知识目录</a> · <a href={notebookOrigin() || '#mistakes'} onClick={backToReader}>返回错题本</a></nav>
-    {error && <p role="alert">{error}</p>}
-    {!data && !error && <p role="status">正在加载知识点…</p>}
-    {data && <article className={ui.panel} style={{ marginTop: '1rem' }}>
-      <p className={ui.muted}>{[data.chapter, data.section].filter(Boolean).join(' / ')}</p>
-      <h1>{data.title}</h1>
-      {data.contentMarkdown ? data.contentMarkdown.trim().split(/\r?\n/).filter(Boolean).map((line, i) =>
-        <p key={i}>{line.replace(/^-\s+/, '').split(/(\*\*[^*]+\*\*)/g).map((part, j) => part.startsWith('**')
-          ? <strong key={j}><MathText text={part.slice(2, -2)} /></strong>
-          : <MathText key={j} text={part} />)}</p>) : <p>该条目已收录，正文待补充。</p>}
-    </article>}
-  </section>
+  const titleOnlyTopic = targetId && data
+    && !data.theorems.some(theorem => theorem.topicId === targetId)
+    && !data.notes?.some(note => note.topicId === targetId)
+    ? section.topics.find(topic => topic.id === targetId)
+    : undefined
+
+  useEffect(() => {
+    if (!data || !targetId) return
+    const target = document.getElementById(`knowledge-topic-${targetId}`)
+    if (target) {
+      const disclosure = target.closest('details')
+      if (disclosure) disclosure.open = true
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'start' })
+    }
+  }, [data, targetId])
+
+  return (
+    <SectionView section={section} error={error} loading={!error && !data}
+      hasTheorems={!!data?.theorems.length} notes={data?.notes ?? []} titleOnlyTopic={titleOnlyTopic}
+      topicLinks={topicLinks}>
+      {data?.theorems.map(theorem => (
+        <TheoremCard key={theorem.topicId} theorem={theorem} api={mistakesApi}
+          topicLink={topicLinks.get(theorem.topicId) ?? theorem.topicId} />
+      ))}
+    </SectionView>
+  )
 }
 
-export function KnowledgePage({ api, topicId }: { api: KnowledgeApi; topicId?: string | null }) {
-  return topicId ? <Article key={topicId} api={api} id={topicId} /> : <KnowledgeDirectory api={api} />
+function TheoremCard({ theorem, api, topicLink }: { theorem: Theorem; api: MistakesApi; topicLink: string }) {
+  const [showMistakes, setShowMistakes] = useState(false)
+
+  return (
+    <TheoremView theorem={theorem} topicLink={topicLink} showMistakes={showMistakes}
+      onToggleMistakes={() => setShowMistakes(open => !open)}>
+      {showMistakes && <RelatedMistakes api={api} topicId={theorem.topicId} />}
+    </TheoremView>
+  )
+}
+
+function RelatedMistakes({ api, topicId }: { api: MistakesApi; topicId: string }) {
+  const load = useCallback((signal: AbortSignal) => api.list(topicId, signal), [api, topicId])
+  const { data, error } = useResource(load)
+  return <RelatedMistakesView mistakes={data} error={error} loading={!error && !data} />
 }

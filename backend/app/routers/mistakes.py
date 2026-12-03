@@ -23,7 +23,8 @@ class Changes(BaseModel):
     topicId: Text | None = None  # Existing single-topic clients.
 
 
-class NewMistake(Changes):
+class NewMistake(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: Text
     solution: Text
     title: str = ""
@@ -31,6 +32,7 @@ class NewMistake(Changes):
     status: Status = "pending"
     topicIds: list[Text] = Field(default_factory=list)
     tags: list[Text] = Field(default_factory=list)
+    topicId: Text | None = None  # Existing single-topic clients.
 
 
 class MistakeRecord(BaseModel):
