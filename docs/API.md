@@ -127,6 +127,12 @@
 
 ## 错题本
 
+错题支持自定义分类字段 `tags: string[]`。写入时去除首尾空格并去重；PATCH 省略该字段时保留原标签，传空数组时清空。`GET /api/v1/mistakes?tag=条件遗漏&topicId=continuity` 返回同时满足两项条件的题。
+
+POST 可携带 UUID 格式的 `Idempotency-Key` 请求头。首次创建返回 201，同一编号重试返回 200 及已经保存的记录，重试时的请求体不会覆盖已有记录。修改内容用 PATCH。原题已删除后，同一编号返回 410。
+
+教材标签链接到 `#knowledge?topic=<知识点编号>`。`GET /api/v1/knowledge/topics/{topicId}` 返回 `id`、`title`、`chapter`、`section` 和可为 null 的 `contentMarkdown`，不存在的编号返回 404。
+
 | 方法与路径 | 请求 | 成功响应 |
 | --- | --- | --- |
 | `GET /api/v1/mistakes` | 可选查询参数 `topicId` | `200`，错题数组 |

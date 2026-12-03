@@ -1,2 +1,79 @@
+.notebook { max-width: 58rem; margin: 0 auto; }
+.heading, .row, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; }
+.heading { justify-content: space-between; margin-bottom: 1.25rem; }
+.heading h1 { margin: 0; }
+.notebook button, .notebook input, .notebook textarea, .notebook select { font: inherit; }
+.notebook button, .topic {
+  border-radius: .45rem; padding: .4rem .75rem; background: var(--color-surface);
+  border: 1px solid var(--color-border); color: var(--color-text); cursor: pointer;
+}
+.notebook button:disabled { opacity: .55; cursor: default; }
+.notebook button:hover:enabled, .topic:hover { border-color: var(--color-accent); }
+.notebook .primary { background: var(--color-accent); color: white; border-color: var(--color-accent); }
+.notebook .chip, .topic { border-radius: 2rem; font-size: .88rem; }
+.topic { background: var(--color-highlight); color: var(--color-accent-dark); text-decoration: none; }
+.notebook .danger { color: var(--color-error); }
+.notebook label { display: grid; gap: .3rem; }
+.notebook select, .notebook textarea, .notebook input:not([type=checkbox]) {
+  border: 1px solid var(--color-control-border); border-radius: .4rem; padding: .4rem .55rem; background: var(--color-surface);
+}
+.editor { margin: 1rem 0; padding: 1rem; border-radius: .65rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+.editor fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .75rem; }
+.editor legend { font-weight: 700; font-size: 1.2rem; margin-bottom: .75rem; }
+.editor textarea { width: 100%; resize: vertical; min-height: 4rem; }
+.actions { border: 0; padding: .85rem 0 0; margin: .85rem 0 0; border-top: 1px solid var(--color-border); }
 .fields dt { font-weight: 650; }
 .fields dd { margin: 0 0 .75rem; }
+.displayMath { display: block; max-width: 100%; overflow-x: auto; }
+.formulaError { color: var(--color-error); }
+.directory, .paper {
+  border: 1px solid var(--color-border); border-radius: .625rem; background: var(--color-panel);
+}
+.reader, .readerWithMenu { display: grid; gap: 1rem; align-items: start; }
+.readerWithMenu { grid-template-columns: minmax(12rem, 30%) minmax(0, 1fr); }
+.directory { min-width: 0; padding: .85rem; position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow: auto; }
+.directory .heading { margin: 0 0 .65rem; }
+.notebook .menuItem { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; margin: .25rem 0; background: transparent; border-color: transparent; }
+.menuItem small { display: block; color: var(--color-muted); }
+.notebook .menuItem[aria-current=page] { background: var(--color-highlight); border-color: var(--color-border); }
+.paper { min-width: 0; padding: clamp(.85rem, 2vw, 1.6rem); }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding-bottom: .85rem; border-bottom: 1px solid var(--color-border); }
+.entry { overflow-wrap: anywhere; }
+.entry h1 { font-size: 1.5rem; line-height: 1.4; margin: 1rem 0 .5rem; }
+.entry h2 { font-size: 1rem; margin: 1.15rem 0 .4rem; }
+.readingText, .noteBody, .notePopover blockquote, .notebook.notePopover textarea, .notebook .redo textarea { font-size: var(--reading-size); line-height: 1.65; }
+.solutionToggle, .redo { margin-top: .85rem; }
+.redo textarea { width: 100%; min-height: 4.5rem; }
+.selectFormula { cursor: pointer; }
+.equationNote { display: flex; align-items: center; justify-content: center; max-width: 100%; }
+.equationNote > .selectFormula { min-width: 0; }
+.noteSup { font-size: .72rem; vertical-align: super; line-height: 0; white-space: nowrap; user-select: none; }
+.notebook .noteMarker { background: transparent; color: var(--color-accent); border: 0; padding: .12rem .15rem; font-weight: 650; line-height: 1; }
+.notebook .noteMarker:hover, .notebook .noteMarker[aria-expanded=true] { text-decoration: underline; }
+.notePopover, .notePrompt { position: fixed; z-index: 100; margin: 0; }
+.notePopover { width: min(20rem, calc(100vw - 1rem)); padding: .8rem 1rem; overflow: auto; overflow-wrap: anywhere;
+  border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); box-shadow: 0 .4rem 1.6rem #0006; }
+.notePrompt button { box-shadow: 0 .25rem 1rem #0006; }
+.noteHead, .noteActions { display: flex; align-items: center; gap: .5rem; }
+.noteHead { justify-content: space-between; }
+.noteHead button, .noteActions button { font-size: .9rem; }
+.noteHead button { border: 0; }
+.noteBody, .notePopover blockquote { margin: .5rem 0; }
+.notePopover blockquote { color: var(--color-muted); padding-left: .6rem; border-left: 2px solid var(--color-border); max-height: 6rem; overflow: auto; }
+.notePopover fieldset { display: grid; gap: .5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
+.notePopover textarea { width: 100%; min-height: 4.5rem; resize: vertical; }
+@keyframes enterEntry { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes openDirectory { from { opacity: .4; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .entry { animation: enterEntry .18s ease-out; }
+  .directory { animation: openDirectory .18s ease-out; }
+}
+@media (max-width: 48rem) {
+  .readerWithMenu { grid-template-columns: minmax(0, 1fr); }
+  .directory { position: static; max-height: 45vh; }
+}
+.formulaField { display: grid; gap: .3rem; min-width: 0; }
+.fieldHeading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.notebook .fieldHeading button { font-size: .85rem; padding: .15rem .45rem; }
+.formulaField > [aria-label="数学键盘"] { width: 100%; min-width: 0; padding: .35rem 0; }
+.notebook .formulaField [aria-label="数学键盘"] button { padding: .1rem .2rem; }

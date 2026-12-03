@@ -4,6 +4,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import ui from '../../ui.module.css'
 import { MathText } from '../mistakes/MathText'
+import { backToReader, notebookOrigin, withNotebookOrigin } from '../mistakes/readerRoute'
 import type { Mistake } from '../mistakes/api'
 import type { Section, SectionNote, Theorem, Topic } from './api'
 import type { KnowledgeViewProps } from './view-props'
@@ -13,6 +14,7 @@ export function KnowledgeView({ chapters, error, loading, missingTopic, selected
   return (
     <section aria-labelledby="knowledge-title">
       <h1 id="knowledge-title" className={ui.title}>知识导航</h1>
+      <nav aria-label="错题导航"><a href={notebookOrigin() || '#mistakes'} onClick={backToReader}>返回错题本</a></nav>
       {error && <p className={ui.error} role="alert">{error}</p>}
       {missingTopic && <p className={ui.muted} role="status">找不到链接指定的知识点，可以从目录继续浏览。</p>}
       {loading && <p role="status">正在加载章节…</p>}
@@ -89,7 +91,7 @@ export function SectionView({ section, error, loading, hasTheorems, notes, title
 
 function TopicLink({ slug, title }: { slug: string; title: string }) {
   return (
-    <a className={styles.topicLink} href={`#knowledge?${new URLSearchParams({ knowledge: slug })}`}>
+    <a className={styles.topicLink} href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: slug }))}>
       <MathText text={title} />
     </a>
   )

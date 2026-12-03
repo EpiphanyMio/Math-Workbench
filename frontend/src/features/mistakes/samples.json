@@ -1,0 +1,134 @@
+[
+  {
+    "title": "有理化之后的数列极限",
+    "question": "求数列 \\(a_n=\\sqrt{n^2+n}-n\\) 的极限。",
+    "reason": "分别取极限会得到 $\\infty-\\infty$，不能据此判断极限为零。",
+    "solution": "乘以共轭式并约去 $n$，得到 $$a_n=\\frac{n}{\\sqrt{n^2+n}+n}=\\frac{1}{\\sqrt{1+1/n}+1}\\longrightarrow\\frac12.$$",
+    "topicIds": [
+      "sequence-limit"
+    ],
+    "tags": [
+      "模拟练习",
+      "计算失误"
+    ]
+  },
+  {
+    "title": "振荡因子与夹逼定理",
+    "question": "判断数列 $a_n=\\dfrac{(-1)^n}{\\sqrt n}$ 是否收敛。",
+    "reason": "只看到 $(-1)^n$ 振荡，忽略了振幅。",
+    "solution": "由 \\(-1/\\sqrt n\\le a_n\\le 1/\\sqrt n\\)，两侧的极限均为 $0$。夹逼定理给出 $\\lim_{n\\to\\infty}a_n=0$。",
+    "topicIds": [
+      "sequence-limit"
+    ],
+    "tags": [
+      "模拟练习",
+      "概念混淆"
+    ]
+  },
+  {
+    "title": "分段函数在零点的取值",
+    "question": "求使下列函数在 $x=0$ 连续的参数 $c$。\n\\[\nf(x)=\\begin{cases}\\dfrac{1-\\cos x}{x^2},&x\\ne0,\\\\c,&x=0.\\end{cases}\n\\]",
+    "reason": "把 $x=0$ 直接代入分式，误以为极限不存在。",
+    "solution": "由 $1-\\cos x=2\\sin^2(x/2)$，可得 $\\lim_{x\\to0}f(x)=\\frac12\\lim_{x\\to0}\\left(\\frac{\\sin(x/2)}{x/2}\\right)^2=\\frac12$。因此 $c=\\frac12$。",
+    "topicIds": [
+      "continuity"
+    ],
+    "tags": [
+      "模拟练习",
+      "条件遗漏"
+    ]
+  },
+  {
+    "title": "用差商处理振荡函数",
+    "question": "设 $f(0)=0$，且 $x\\ne0$ 时 $f(x)=x^2\\sin(1/x)$。求 $f'(0)$。",
+    "reason": "对非零点的公式求导后直接代入 $x=0$，超出了公式的适用范围。",
+    "solution": "按定义，$$f'(0)=\\lim_{h\\to0}\\frac{f(h)-f(0)}h=\\lim_{h\\to0}h\\sin(1/h)=0,$$因为 $|h\\sin(1/h)|\\le |h|$。",
+    "topicIds": [
+      "derivative",
+      "continuity"
+    ],
+    "tags": [
+      "模拟练习",
+      "方法选择"
+    ]
+  },
+  {
+    "title": "给 $\\ln(1+x^2)$ 求二阶导数",
+    "question": "设 $y=\\ln(1+x^2)$，求 $y''$。",
+    "reason": "求 $y'$ 时漏乘了内层函数的导数 $2x$。",
+    "solution": "先用链式法则，再对商求导：\n\\[\\begin{aligned}\ny'&=\\frac{2x}{1+x^2},\\\\\ny''&=\\frac{2(1+x^2)-4x^2}{(1+x^2)^2}\n=\\frac{2(1-x^2)}{(1+x^2)^2}.\n\\end{aligned}\\]",
+    "topicIds": [
+      "chain-rule"
+    ],
+    "tags": [
+      "模拟练习",
+      "计算失误"
+    ]
+  },
+  {
+    "title": "绝对值积分的分段点",
+    "question": "计算定积分 $\\displaystyle\\int_0^3|x-1|\\,\\mathrm dx$。",
+    "reason": "在整个区间上用 $x-1$ 替换了 $|x-1|$。",
+    "solution": "在 $x=1$ 处分段：\n$$\\int_0^1(1-x)\\,\\mathrm dx+\\int_1^3(x-1)\\,\\mathrm dx=\\frac12+2=\\frac52.$$",
+    "topicIds": [
+      "definite-integral"
+    ],
+    "tags": [
+      "模拟练习",
+      "分段遗漏"
+    ]
+  },
+  {
+    "title": "从速度求总路程",
+    "question": "物体在 $0\\le t\\le2$ 的速度为 $v(t)=2t-2$。求这段时间的总路程。",
+    "reason": "直接积分速度得到 $\\int_0^2 v(t)\\,\\mathrm dt=0$，这是位移。",
+    "solution": "速度在 $t=1$ 处变号，总路程为 $\\int_0^1(2-2t)\\,\\mathrm dt+\\int_1^2(2t-2)\\,\\mathrm dt=1+1=2$。",
+    "topicIds": [
+      "definite-integral"
+    ],
+    "tags": [
+      "模拟练习",
+      "概念混淆"
+    ]
+  },
+  {
+    "title": "罗尔定理的中值点有几个",
+    "question": "对 $f(x)=x^3-x$ 在 $[-1,1]$ 上应用罗尔定理，找出所有满足 $f'(\\xi)=0$ 的内点。",
+    "reason": "把“至少存在一个”理解成了“只有一个”，漏掉了负根。",
+    "solution": "多项式在闭区间连续、开区间可导，且 $f(-1)=f(1)=0$。解 $3\\xi^2-1=0$ 得 $\\xi=\\pm\\frac1{\\sqrt3}$，两个根都在 $(-1,1)$ 内。",
+    "topicIds": [
+      "rolle-theorem"
+    ],
+    "tags": [
+      "模拟练习",
+      "漏解"
+    ]
+  },
+  {
+    "title": "对数函数的中值点",
+    "question": "对 $f(x)=\\ln x$ 在 $[1,\\mathrm e]$ 上应用拉格朗日中值定理，求 $\\xi$。",
+    "reason": "把割线斜率误写成了函数值之差，遗漏分母 $\\mathrm e-1$。",
+    "solution": "函数在该闭区间连续、开区间可导，且 $\\frac1{\\xi}=\\frac{\\ln\\mathrm e-\\ln1}{\\mathrm e-1}=\\frac1{\\mathrm e-1}$。所以 $\\xi=\\mathrm e-1\\in(1,\\mathrm e)$。",
+    "topicIds": [
+      "lagrange-mean-value-theorem"
+    ],
+    "tags": [
+      "模拟练习",
+      "计算失误"
+    ]
+  },
+  {
+    "title": "分段函数拼接时的可导条件",
+    "question": "设 $f(x)=x^2$（$x\\le1$），$f(x)=ax+b$（$x>1$）。求使 $f$ 在 $x=1$ 处可导的 $a,b$。",
+    "reason": "只令两段斜率相等，漏掉函数在连接点的连续性。",
+    "solution": "连续性要求 $a+b=1$。在此条件下左右导数分别为 $2$ 和 $a$。令二者相等得 $a=2$，继而 $b=-1$。",
+    "topicIds": [
+      "continuity",
+      "derivative"
+    ],
+    "tags": [
+      "模拟练习",
+      "条件遗漏"
+    ]
+  }
+]

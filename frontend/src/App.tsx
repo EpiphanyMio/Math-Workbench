@@ -86,7 +86,12 @@ export function App() {
       }
 
       waitingForSnapshot = true
-      activeTransition = document.startViewTransition(commitRoute)
+      const transition = document.startViewTransition(commitRoute)
+      activeTransition = transition
+      // Rapid navigation can skip the animation while still committing its route.
+      void transition.ready.catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      })
     }
 
     window.addEventListener('hashchange', updateRoute)
@@ -100,7 +105,7 @@ export function App() {
     home: <HomeView modules={modules} onOpenTool={(tool) => setOpeningTool((current) => current ?? tool)} />,
     plot: <PlotPage api={workbenchApi.plot} />,
     knowledge: <KnowledgePage api={workbenchApi.knowledge} mistakesApi={workbenchApi.mistakes}
-      topicId={params.get('knowledge')} sectionId={params.get('section')} />,
+      topicId={params.get('knowledge') ?? params.get('topic')} sectionId={params.get('section')} />,
     mistakes: <MistakesPage api={workbenchApi.mistakes} />,
   }
 
