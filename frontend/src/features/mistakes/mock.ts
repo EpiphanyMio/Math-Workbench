@@ -1,12 +1,17 @@
-import demoTopics from '../../../../shared/mistake-topics.json'
+import aliases from '../../../../shared/mistake-topics.json'
 import samples from './samples.json'
-import { knowledgeMockApi } from '../knowledge/mock'
+import { knowledgeMockApi, mockChapters, mockTopicContent } from '../knowledge/mock'
 import type { Mistake, MistakeInput, MistakesApi, Note } from './api'
+
+const keywords = new Map(aliases.map(topic => [topic.id, topic.keywords]))
+const demoTopics = mockChapters.flatMap(chapter => chapter.sections.flatMap(section => section.topics
+  .filter(mockTopicContent).map(topic => ({ id: topic.id, title: topic.title, keywords: keywords.get(topic.id) ?? [] }))))
+const availableIds = new Set(demoTopics.map(topic => topic.id))
 
 function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake {
   if (input.topicId !== undefined && input.topicIds !== undefined) throw new Error('请只提供一种知识点字段。')
   const topicIds = [...new Set(input.topicIds ?? (input.topicId ? [input.topicId] : previous?.topicIds ?? []))]
-  if (topicIds.some(id => !demoTopics.some(t => t.id === id))) throw new Error('所选知识点不存在。')
+  if (topicIds.some(id => !availableIds.has(id) && !previous?.topicIds.includes(id))) throw new Error('所选知识点不存在。')
   const question = input.question.trim()
   const solution = input.solution.trim()
   if (!question || !solution) throw new Error('请填写题目和正确答案。')

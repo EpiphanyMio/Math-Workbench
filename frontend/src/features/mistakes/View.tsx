@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import ui from '../../ui.module.css'
 import styles from './view.module.css'
+import { TopicOptions } from './TopicOptions'
 import { ChapterList } from './ChapterList'
 import { Reader } from './Reader'
 import { Editor } from './Editor'
@@ -36,7 +37,7 @@ export function MistakesView(p: MistakesViewProps) {
       <label>按标签筛选<select value={p.tagFilter} onChange={e => p.onTagFilter(e.target.value)}>
         <option value="">全部标签</option>{p.tags.map(tag => <option key={tag}>{tag}</option>)}</select></label>
       <label>按知识点筛选<select value={p.topicFilter} onChange={e => p.onTopicFilter(e.target.value)}>
-        <option value="">全部知识点</option>{p.topics.map(t => <option value={t.id} key={t.id}>{t.title}</option>)}</select></label>
+        <option value="">全部知识点</option><TopicOptions notebook={p} /></select></label>
       <label className={styles.check}><input type="checkbox" checked={p.pendingOnly} onChange={e => p.onPendingOnly(e.target.checked)} />只看待复习</label>
       {filtered && <button onClick={() => replaceRoute({ q: '', tag: '', topic: '', pending: '' })}>清除筛选</button>}
       {p.mistakes && <span className={ui.muted}>{p.mistakes.length} 道题</span>}

@@ -96,3 +96,8 @@
 .chapterTree ul ul > li::before { content: ''; position: absolute; left: -1.15rem; top: 1rem; width: .85rem; border-top: 1px solid var(--color-border); }
 .leafLink { display: block; padding: .25rem 0; text-decoration: none; overflow-wrap: anywhere; }
 .leafLink:hover { color: var(--color-accent); text-decoration: underline; }
+.formulaField { display: grid; gap: .3rem; min-width: 0; }
+.fieldHeading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.notebook .fieldHeading button { font-size: .85rem; padding: .15rem .45rem; }
+.formulaField > [aria-label="数学键盘"] { width: 100%; min-width: 0; padding: .35rem 0; }
+.notebook .formulaField [aria-label="数学键盘"] button { padding: .1rem .2rem; }

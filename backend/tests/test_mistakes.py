@@ -109,6 +109,22 @@ class MistakeApiTest(unittest.TestCase):
         self.assertEqual(self.client.post(self.path, headers=headers, json=payload).status_code, 410)
         self.assertEqual(self.client.get(self.path).json(), [])
 
+    def test_selectable_topics_have_readable_content_in_their_section(self):
+        chapters = self.client.get("/api/v1/knowledge/chapters").json()
+        expected = set()
+        all_ids = set()
+        for chapter in chapters:
+            for section in chapter["sections"]:
+                all_ids.update(topic["id"] for topic in section["topics"])
+                data = self.client.get("/api/v1/knowledge/sections/" + section["id"]).json()
+                expected.update(row["topicId"] for row in data["notes"] + data["theorems"]
+                                if (row["contentMarkdown"] or "").strip())
+        choices = {topic["id"] for topic in self.client.get(self.path + "/topics").json()}
+        self.assertEqual(choices, expected)
+        unavailable = all_ids - choices
+        if unavailable:
+            self.assertEqual(self.create(topicIds=[min(unavailable)]).status_code, 422)
+
     def test_tags_and_deep_links_use_the_same_catalog(self):
         item = self.create(topicIds=["continuity", "rolle-theorem"], tags=["条件遗漏", " 易混 "]).json()
         self.assertEqual(item["tags"], ["条件遗漏", "易混"])

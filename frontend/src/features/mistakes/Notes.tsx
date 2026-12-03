@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { Anchor, Mistake, MistakesApi, Note } from './api'
 import { locate, selectedPassage } from './noteSelection'
 import { NotePopover, type PopupTarget } from './NotePopover'
+import { FormulaField } from './FormulaField'
 import { MathText } from './MathText'
 import { readSetting, saveSetting } from './readerRoute'
 import ui from '../../ui.module.css'
@@ -191,7 +192,7 @@ export function Annotations({ item, api, redo, answers, font, children }: Props)
           <div className={styles.noteHead}><strong>{draft.anchor ? labels[draft.anchor.field] + '批注' : '整题笔记'}</strong>
             <button type="button" aria-label="收起草稿" onClick={close}>×</button></div>
           {draft.anchor && <blockquote><MathText text={draft.anchor.quote} /></blockquote>}
-          <label>批注内容<textarea autoFocus required value={draft.body} onChange={e => state.edit({ ...draft, body: e.target.value })} /></label>
+          <FormulaField label="批注内容" multiline autoFocus required value={draft.body} onChange={body => state.edit({ ...draft, body })} />
           {draft.body.trim() && <details><summary>预览批注</summary><MathText text={draft.body} /></details>}
           <div className={styles.noteActions}><button className={styles.primary} disabled={!draft.body.trim() || !state.notes}>保存批注</button>
             <button type="button" onClick={() => { state.edit(null); close() }}>取消</button></div>

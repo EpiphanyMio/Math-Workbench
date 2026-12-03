@@ -3,12 +3,13 @@ import type { Mistake, MistakeTopic, NotebookChapter } from './api'
 export type SectionGroup = { id: string; title: string; items: Mistake[] }
 export type ChapterGroup = SectionGroup & { sections: SectionGroup[] }
 
-export function chapterIndex(chapters: NotebookChapter[]) {
+export function chapterIndex(chapters: NotebookChapter[], topics: MistakeTopic[]) {
+  const available = new Set(topics.map(topic => topic.id))
   return chapters.map(chapter => {
     const title = chapter.number ? '第' + chapter.number + '章 ' + chapter.title : chapter.title
     return { id: chapter.id, title, sections: chapter.sections.map(section => ({
       id: section.id, title: section.number ? '第' + section.number + '节 ' + section.title : section.title,
-      topicIds: new Set(section.topics.map(topic => topic.id)),
+      topicIds: new Set(section.topics.map(topic => topic.id).filter(id => available.has(id))),
     })) }
   })
 }

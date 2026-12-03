@@ -133,7 +133,20 @@ export function useMistakes(api: MistakesApi) {
     })
   }
 
-  const index = useMemo(() => chapterIndex(chapters), [chapters])
+  const index = useMemo(() => chapterIndex(chapters, topics), [chapters, topics])
+  const topicLabels = useMemo(() => {
+    const names = new Map(topics.map(topic => [topic.id, topic.title]))
+    const seen = new Set<string>(), duplicates = new Set<string>()
+    for (const { title } of topics) {
+      if (seen.has(title)) duplicates.add(title)
+      seen.add(title)
+    }
+    for (const chapter of index) for (const section of chapter.sections) for (const id of section.topicIds) {
+      const title = names.get(id)
+      if (title && duplicates.has(title)) names.set(id, title + '（' + section.title + '）')
+    }
+    return names
+  }, [topics, index])
   const documents = useMemo(() => searchIndex(entries ?? [], topics, index), [entries, topics, index])
   const mistakes = useMemo(() => {
     const terms = normalized(query).split(/\s+/).filter(Boolean)
@@ -144,7 +157,7 @@ export function useMistakes(api: MistakesApi) {
   const groups = useMemo(() => groupMistakes(mistakes ?? [], index), [mistakes, index])
   const suggestions = editor ? recommendTopics(editor.draft, topics) : []
   return {
-    api, entries, route, mistakes, groups, query, topics, chapters, loading: !entries && !loadError, error: error || loadError || undefined, busy,
+    api, entries, route, mistakes, groups, query, topics, chapters, index, topicLabels, loading: !entries && !loadError, error: error || loadError || undefined, busy,
     topicFilter, pendingOnly, onTopicFilter: (topic: string) => replaceRoute({ topic }),
     onPendingOnly: (enabled: boolean) => replaceRoute({ pending: enabled ? '1' : '' }),
     tags: [...new Set(entries?.flatMap(entry => entry.tags))].sort(),

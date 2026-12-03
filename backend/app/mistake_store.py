@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-from .routers.knowledge import load_chapters
+from .routers.knowledge import load_chapters, topic_content
 
 BACKEND = Path(__file__).resolve().parents[1]
 DEMO_TOPICS = BACKEND.parent / "shared" / "mistake-topics.json"
@@ -19,6 +19,7 @@ def topic_catalog():
         for chapter in load_chapters()
         for section in chapter.sections
         for topic in section.topics
+        if topic_content(topic)
     ]
 
 

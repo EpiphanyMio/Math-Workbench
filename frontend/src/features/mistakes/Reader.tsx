@@ -76,7 +76,7 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
   const [redo, setRedo] = useState(() => readSetting(sessionStorage, scratchKey) !== null)
   const [scratch, setScratch] = useState(() => readSetting(sessionStorage, scratchKey) || '')
   const [answers, setAnswers] = useState(false)
-  const names = new Map(p.topics.map(t => [t.id, t.title]))
+  const names = p.topicLabels
   const links = new Map(knowledgeLinks(p.chapters).flatMap(section => [...section.topics]))
   function startRedo() {
     setRedo(true); setAnswers(false)
@@ -101,8 +101,7 @@ function ReadingCard({ p, item, font }: Props & { font: number }) {
     <div className={styles.row}><span className={ui.muted}>{item.status === 'pending' ? '待复习' : '已复习'}</span>
       {item.tags.map(tag => <button key={tag} className={styles.chip} title={'筛选标签：' + tag}
         onClick={() => replaceRoute({ item: '', all: '', tag })}>{tag}</button>)}
-      {item.topicIds.map(id => names.has(id) ? <a key={id} className={styles.topic} href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: links.get(id) ?? id }))} onClick={visitKnowledge}>{names.get(id)} ↗</a>
-        : <span key={id} className={ui.muted}>{id}（已移出教材）</span>)}
+      {item.topicIds.filter(id => names.has(id)).map(id => <a key={id} className={styles.topic} href={withNotebookOrigin('#knowledge?' + new URLSearchParams({ knowledge: links.get(id) ?? id }))} onClick={visitKnowledge}>{names.get(id)} ↗</a>)}
     </div>
     {p.error && <p role="alert" className={ui.error}>{p.error}</p>}
     {p.editor?.id === item.id && <Editor key={p.editor.key} {...p} />}
