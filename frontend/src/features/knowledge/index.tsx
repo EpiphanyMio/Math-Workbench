@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useResource } from '../../api/useResource'
 import type { MistakesApi } from '../mistakes/api'
 import type { KnowledgeApi, Section, Theorem } from './api'
+import { withNotebookOrigin } from '../mistakes/readerRoute'
 import { knowledgeLinks } from './links'
 import { KnowledgeView, RelatedMistakesView, SectionView, TheoremView } from './View'
 
@@ -24,7 +25,7 @@ export function KnowledgePage({ api, mistakesApi, topicId, sectionId }: {
       missingTopic={!!(chapters && topicId && !target)}
       selectedSectionId={selected?.section.id} onSelectSection={id => {
         const item = sections.find(item => item.section.id === id)
-        if (item) window.location.hash = '#knowledge?' + new URLSearchParams({ section: item.slug })
+        if (item) window.location.hash = withNotebookOrigin('#knowledge?' + new URLSearchParams({ section: item.slug }))
       }}>
       {selected && <SectionContent key={selected.section.id} section={selected.section}
         topicLinks={selected.topics} targetId={target?.id ?? null} api={api} mistakesApi={mistakesApi} />}

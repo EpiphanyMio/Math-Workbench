@@ -62,14 +62,20 @@ def read_markdown(directory: str, topic_id: str) -> str | None:
     return content if content.strip() else None
 
 
+def topic_content(topic: Topic) -> str | None:
+    if topic.kind == "定理":
+        return read_markdown("theorems", topic.id)
+    return read_markdown("topics", topic.id) or (topic.summary or "").strip() or None
+
+
 def section_details(section: Section) -> SectionDetail:
     theorems = []
     notes = []
     for topic in section.topics:
         if topic.kind == "定理":
-            content = read_markdown("theorems", topic.id)
+            content = topic_content(topic)
             theorems.append(Theorem(topicId=topic.id, title=topic.title, contentMarkdown=content))
-        elif content := read_markdown("topics", topic.id) or topic.summary:
+        elif content := topic_content(topic):
             notes.append(SectionNote(topicId=topic.id, title=topic.title, contentMarkdown=content))
     return SectionDetail(id=section.id, title=section.title, theorems=theorems, notes=notes)
 
@@ -86,3 +92,15 @@ def get_section(section_id: str) -> SectionDetail:
             if section.id == section_id:
                 return section_details(section)
     raise HTTPException(status_code=404, detail="小节不存在")
+
+
+@router.get("/topics/{topic_id}")
+def get_topic(topic_id: str):
+    for chapter in load_chapters():
+        for section in chapter.sections:
+            for topic in section.topics:
+                if topic.id == topic_id:
+                    content = topic_content(topic)
+                    return {"id": topic.id, "title": topic.title, "chapter": chapter.title,
+                            "section": section.title, "contentMarkdown": content}
+    raise HTTPException(404, "教材目录中没有这个知识点。")
