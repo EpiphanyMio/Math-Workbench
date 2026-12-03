@@ -62,7 +62,11 @@ export function App() {
       }
 
       waitingForSnapshot = true
-      document.startViewTransition(commitRoute)
+      const transition = document.startViewTransition(commitRoute)
+      // Rapid navigation can skip the animation while still committing its route.
+      void transition.ready.catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) throw error
+      })
     }
 
     window.addEventListener('hashchange', updateRoute)
