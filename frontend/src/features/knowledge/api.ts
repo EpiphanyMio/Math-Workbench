@@ -1,4 +1,5 @@
 import { request } from '../../api/request'
+import { withNotebookOrigin } from '../mistakes/readerRoute'
 
 export type Topic = {
   id: string
@@ -12,7 +13,7 @@ export type Chapter = { id: string; title: string; sections?: Section[]; topics?
 export type TopicDetail = { id: string; title: string; chapter: string; section: string; contentMarkdown: string | null }
 
 export function knowledgeLink(id: string) {
-  return '#knowledge?' + new URLSearchParams({ topic: id })
+  return withNotebookOrigin('#knowledge?' + new URLSearchParams({ topic: id }))
 }
 
 export type KnowledgeApi = {

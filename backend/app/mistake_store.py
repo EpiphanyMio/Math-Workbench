@@ -47,6 +47,11 @@ def database(*, write=False):
             CREATE TABLE IF NOT EXISTS mistake_creation_keys (
                 request_key TEXT PRIMARY KEY, mistake_id TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS mistake_notes (
+                mistake_id TEXT NOT NULL REFERENCES mistakes(id) ON DELETE CASCADE,
+                id TEXT NOT NULL, body TEXT NOT NULL, field TEXT, start INTEGER, quote TEXT,
+                PRIMARY KEY (mistake_id, id)
+            );
         """)
         with db:
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")

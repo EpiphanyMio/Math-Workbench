@@ -134,3 +134,55 @@ def delete_mistake(entry_id: str):
         if db.execute("DELETE FROM mistakes WHERE id=?", (entry_id,)).rowcount == 0:
             raise HTTPException(404, "这条错题不存在。")
     return Response(status_code=204)
+
+class NoteAnchor(BaseModel):
+    field: Literal["question", "reason", "solution"]
+    start: int = Field(ge=0)
+    quote: Annotated[str, StringConstraints(min_length=1)]
+
+
+class NoteBody(BaseModel):
+    body: Text
+    anchor: NoteAnchor | None = None
+
+
+class NoteRecord(NoteBody):
+    id: str
+
+
+def require_mistake(db, entry_id: str):
+    if not db.execute("SELECT 1 FROM mistakes WHERE id=?", (entry_id,)).fetchone():
+        raise HTTPException(404, "这条错题不存在。")
+
+
+@router.get("/{entry_id}/notes", response_model=list[NoteRecord])
+def list_notes(entry_id: str):
+    with database() as db:
+        require_mistake(db, entry_id)
+        rows = db.execute("SELECT * FROM mistake_notes WHERE mistake_id=? ORDER BY rowid", (entry_id,))
+        return [NoteRecord(id=row["id"], body=row["body"], anchor=NoteAnchor(
+            field=row["field"], start=row["start"], quote=row["quote"]) if row["field"] else None)
+            for row in rows]
+
+
+@router.put("/{entry_id}/notes/{note_id}", response_model=NoteRecord)
+def save_note(entry_id: str, note_id: UUID, note: NoteBody):
+    anchor = note.anchor
+    with database(write=True) as db:
+        require_mistake(db, entry_id)
+        db.execute("""
+            INSERT INTO mistake_notes (mistake_id,id,body,field,start,quote) VALUES (?,?,?,?,?,?)
+            ON CONFLICT(mistake_id,id) DO UPDATE SET
+                body=excluded.body, field=excluded.field, start=excluded.start, quote=excluded.quote
+        """, (entry_id, str(note_id), note.body, anchor.field if anchor else None,
+              anchor.start if anchor else None, anchor.quote if anchor else None))
+    return NoteRecord(id=str(note_id), body=note.body, anchor=anchor)
+
+
+@router.delete("/{entry_id}/notes/{note_id}", status_code=204)
+def delete_note(entry_id: str, note_id: UUID):
+    with database(write=True) as db:
+        if not db.execute("DELETE FROM mistake_notes WHERE mistake_id=? AND id=?",
+                          (entry_id, str(note_id))).rowcount:
+            raise HTTPException(404, "这条批注不存在。")
+    return Response(status_code=204)

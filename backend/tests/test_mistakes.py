@@ -26,6 +26,32 @@ class MistakeApiTest(unittest.TestCase):
     def create(self, **extra):
         return self.client.post(self.path, json={"question": "求导", "solution": "用链式法则"} | extra)
 
+    def test_anchored_notes_survive_edits_and_are_scoped_to_their_mistake(self):
+        first = self.create(question="求 $x^2$ 的导数").json()["id"]
+        second = self.create().json()["id"]
+        note_id = str(uuid4())
+        root = f"{self.path}/{first}/notes"
+        url = f"{root}/{note_id}"
+        other = f"{self.path}/{second}/notes/{note_id}"
+        note = {"body": "用幂函数求导。", "anchor": {"field": "question", "start": 2, "quote": "$x^2$"}}
+        self.assertEqual(self.client.get(root).json(), [])
+        for _ in range(2):
+            self.assertEqual(self.client.put(url, json=note).json(), note | {"id": note_id})
+        self.assertEqual(len(self.client.get(root).json()), 1)
+        self.assertEqual(self.client.delete(other).status_code, 404)
+        self.assertEqual(self.client.put(other, json={"body": "整题笔记"}).status_code, 200)
+        self.client.patch(f"{self.path}/{first}", json={"question": "新的题干"})
+        self.assertEqual(self.client.get(root).json()[0]["anchor"], note["anchor"])
+        self.assertEqual(self.client.put(url, json=note | {"body": " "}).status_code, 422)
+        self.assertEqual(self.client.put(url, json=note | {"body": "更新批注"}).json()["body"], "更新批注")
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(root).json(), [])
+        self.client.put(url, json=note)
+        self.client.delete(f"{self.path}/{first}")
+        self.assertEqual(self.client.get(root).status_code, 404)
+        self.assertEqual(self.client.put(url, json=note).status_code, 404)
+        self.assertEqual(self.client.get(f"{self.path}/{second}/notes").json()[0]["body"], "整题笔记")
+
     def test_multitopic_round_trip(self):
         topics = ["chain-rule", "rolle-theorem"]
         catalog = self.client.get(self.path + "/topics").json()

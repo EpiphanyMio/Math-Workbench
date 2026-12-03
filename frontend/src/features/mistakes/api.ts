@@ -1,4 +1,10 @@
 import { request } from '../../api/request'
+import { knowledgeHttpApi, type Chapter, type Section } from '../knowledge/api'
+
+export type NotebookChapter = Omit<Chapter, 'sections'> & {
+  number?: string
+  sections?: (Section & { number?: string })[]
+}
 
 export type MistakeStatus = 'pending' | 'reviewed'
 export type MistakeTopic = { id: string; title: string; keywords: string[] }
@@ -19,7 +25,17 @@ export type MistakeDraft = Pick<Mistake, 'title' | 'question' | 'reason' | 'solu
 export type MistakeInput = Pick<Mistake, 'question' | 'solution'> &
   Partial<Pick<Mistake, 'title' | 'reason' | 'topicIds' | 'tags' | 'status'>> & { topicId?: string }
 
+export type NoteField = 'question' | 'reason' | 'solution'
+export type Anchor = { field: NoteField; start: number; quote: string }
+export type Note = { id: string; body: string; anchor: Anchor | null }
+
+const notesPath = (id: string) => '/mistakes/' + encodeURIComponent(id) + '/notes'
+
 export type MistakesApi = {
+  chapters: (signal?: AbortSignal) => Promise<NotebookChapter[]>
+  notes: (id: string, signal?: AbortSignal) => Promise<Note[]>
+  saveNote: (id: string, note: Note) => Promise<Note>
+  deleteNote: (id: string, noteId: string) => Promise<void>
   topics: (signal?: AbortSignal) => Promise<MistakeTopic[]>
   list: (topicId?: string, signal?: AbortSignal) => Promise<Mistake[]>
   create: (input: MistakeInput, draftKey?: string) => Promise<Mistake>
@@ -28,6 +44,12 @@ export type MistakesApi = {
 }
 
 export const mistakesHttpApi: MistakesApi = {
+  chapters: knowledgeHttpApi.listChapters,
+  notes: (id, signal) => request<Note[]>(notesPath(id), { signal }),
+  saveNote: (id, note) => request<Note>(notesPath(id) + '/' + encodeURIComponent(note.id), {
+    method: 'PUT', body: JSON.stringify({ body: note.body, anchor: note.anchor }),
+  }),
+  deleteNote: (id, noteId) => request<void>(notesPath(id) + '/' + encodeURIComponent(noteId), { method: 'DELETE' }),
   topics: (signal) => request<MistakeTopic[]>('/mistakes/topics', { signal }),
   list: (topicId, signal) => request<Mistake[]>(topicId
     ? '/mistakes?' + new URLSearchParams({ topicId })

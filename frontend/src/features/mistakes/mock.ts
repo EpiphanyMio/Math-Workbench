@@ -1,5 +1,7 @@
 import demoTopics from '../../../../shared/mistake-topics.json'
-import type { Mistake, MistakeInput, MistakesApi } from './api'
+import samples from './samples.json'
+import { knowledgeMockApi } from '../knowledge/mock'
+import type { Mistake, MistakeInput, MistakesApi, Note } from './api'
 
 function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake {
   if (input.topicId !== undefined && input.topicIds !== undefined) throw new Error('请只提供一种知识点字段。')
@@ -14,6 +16,7 @@ function makeEntry(id: string, input: MistakeInput, previous?: Mistake): Mistake
 }
 
 let entries: Mistake[] = [
+  ...samples.map((sample, index) => makeEntry('sample-' + (index + 1), sample)),
   makeEntry('demo-1', { title: '分段函数在连接点是否连续？', topicIds: ['continuity'], tags: ['条件遗漏'],
     question: '设 $f(x)=|x|$，判断它在零点的连续性。', reason: '只计算了单侧极限。',
     solution: '左右极限都等于函数值 $f(0)=0$，因此在零点连续。' }),
@@ -24,7 +27,23 @@ let entries: Mistake[] = [
 
 const creationKeys = new Map<string, string>()
 
+function readNotes(id: string): Note[] {
+  return JSON.parse(localStorage.getItem('mistakes.demo.notes.' + id) || '[]')
+}
+
 export const mistakesMockApi: MistakesApi = {
+  chapters: knowledgeMockApi.listChapters,
+  async notes(id) { return readNotes(id) },
+  async saveNote(id, note) {
+    const notes = readNotes(id)
+    const updated = notes.some(item => item.id === note.id)
+      ? notes.map(item => item.id === note.id ? note : item) : [...notes, note]
+    localStorage.setItem('mistakes.demo.notes.' + id, JSON.stringify(updated))
+    return note
+  },
+  async deleteNote(id, noteId) {
+    localStorage.setItem('mistakes.demo.notes.' + id, JSON.stringify(readNotes(id).filter(item => item.id !== noteId)))
+  },
   async topics() { return demoTopics },
   async list(topicId) { return topicId ? entries.filter(e => e.topicIds.includes(topicId)) : [...entries] },
   async create(input, key) {
@@ -48,6 +67,7 @@ export const mistakesMockApi: MistakesApi = {
   },
   async remove(id) {
     if (!entries.some(e => e.id === id)) throw new Error('这条错题不存在。')
+    localStorage.removeItem('mistakes.demo.notes.' + id)
     entries = entries.filter(e => e.id !== id)
   },
 }

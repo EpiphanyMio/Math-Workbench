@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import type { Mistake, MistakeDraft, MistakesApi, MistakeTopic } from './api'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Mistake, MistakeDraft, MistakesApi, MistakeTopic, NotebookChapter } from './api'
+import { chapterIndex, groupMistakes, searchIndex } from './chapterIndex'
 import { MathText } from './MathText'
+import { replaceRoute, useReaderRoute } from './readerRoute'
 
 function blankDraft(): MistakeDraft {
   return { title: '', question: '', reason: '', solution: '', topicIds: [], tags: [] }
 }
 
-type Redo = { id: string; scratch: string; revealed: boolean }
 type Editor = { id?: string; key: string; draft: MistakeDraft }
 
 function message(error: unknown) {
@@ -27,6 +28,7 @@ export function recommendTopics(draft: MistakeDraft, topics: MistakeTopic[]) {
 
 export function useMistakes(api: MistakesApi) {
   const [entries, setEntries] = useState<Mistake[]>()
+  const [chapters, setChapters] = useState<NotebookChapter[]>([])
   const [topics, setTopics] = useState<MistakeTopic[]>([])
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
@@ -34,20 +36,26 @@ export function useMistakes(api: MistakesApi) {
   const [busy, setBusy] = useState(false)
   const writing = useRef(false)
   const attemptedCreate = useRef(false)
-  const [topicFilter, setTopicFilter] = useState('')
-  const [tagFilter, setTagFilter] = useState('')
-  const [pendingOnly, setPendingOnly] = useState(false)
+  const route = useReaderRoute()
+  const topicFilter = route.get('topic') || ''
+  const tagFilter = route.get('tag') || ''
+  const query = route.get('q') || ''
+  const pendingOnly = route.has('pending')
   const [editor, setEditor] = useState<Editor | null>(null)
-  const [answers, setAnswers] = useState<string[]>([])
-  const [redo, setRedo] = useState<Redo | null>(null)
+
+  const currentId = route.get('item')
+  useEffect(() => {
+    setEditor(null)
+    setError('')
+  }, [currentId])
 
   useEffect(() => {
     const controller = new AbortController()
     setLoadError('')
     setEntries(undefined)
-    Promise.all([api.list(undefined, controller.signal), api.topics(controller.signal)]).then(
-      ([items, catalog]) => {
-        if (!controller.signal.aborted) { setEntries(items); setTopics(catalog) }
+    Promise.all([api.list(undefined, controller.signal), api.topics(controller.signal), api.chapters(controller.signal)]).then(
+      ([items, catalog, directory]) => {
+        if (!controller.signal.aborted) { setEntries(items); setTopics(catalog); setChapters(directory) }
       },
       cause => { if (!controller.signal.aborted) setLoadError(message(cause)) },
     )
@@ -61,6 +69,7 @@ export function useMistakes(api: MistakesApi) {
     setError('')
     try {
       await operation()
+      return true
     } catch (cause) {
       setError(message(cause))
     } finally {
@@ -110,8 +119,7 @@ export function useMistakes(api: MistakesApi) {
           entry = await api.update(entry.id, editor.draft)
         }
         setEntries(items => [entry, ...(items ?? []).filter(item => item.id !== entry.id)])
-        setTagFilter('')
-        setTopicFilter('')
+        replaceRoute({ tag: '', topic: '', q: '' })
       }
       setEditor(null)
     })
@@ -121,21 +129,26 @@ export function useMistakes(api: MistakesApi) {
     return write(async () => {
       await api.remove(id)
       setEntries(items => items?.filter(item => item.id !== id))
-      setAnswers(current => current.filter(item => item !== id))
-      setRedo(current => current?.id === id ? null : current)
       setEditor(current => current?.id === id ? null : current)
     })
   }
 
-  const mistakes = entries?.filter(entry =>
-    (!topicFilter || entry.topicIds.includes(topicFilter)) &&
-    (!tagFilter || entry.tags.includes(tagFilter)) && (!pendingOnly || entry.status === 'pending'))
+  const index = useMemo(() => chapterIndex(chapters), [chapters])
+  const documents = useMemo(() => searchIndex(entries ?? [], topics, index), [entries, topics, index])
+  const mistakes = useMemo(() => {
+    const terms = normalized(query).split(/\s+/).filter(Boolean)
+    return entries?.filter(entry =>
+      (!topicFilter || entry.topicIds.includes(topicFilter)) && (!tagFilter || entry.tags.includes(tagFilter)) &&
+      (!pendingOnly || entry.status === 'pending') && terms.every(term => documents.get(entry.id)?.includes(term)))
+  }, [entries, query, topicFilter, tagFilter, pendingOnly, documents])
+  const groups = useMemo(() => groupMistakes(mistakes ?? [], index), [mistakes, index])
   const suggestions = editor ? recommendTopics(editor.draft, topics) : []
   return {
-    mistakes, topics, loading: !entries && !loadError, error: error || loadError || undefined, busy,
-    topicFilter, pendingOnly, onTopicFilter: setTopicFilter, onPendingOnly: setPendingOnly,
+    api, entries, route, mistakes, groups, query, topics, loading: !entries && !loadError, error: error || loadError || undefined, busy,
+    topicFilter, pendingOnly, onTopicFilter: (topic: string) => replaceRoute({ topic }),
+    onPendingOnly: (enabled: boolean) => replaceRoute({ pending: enabled ? '1' : '' }),
     tags: [...new Set(entries?.flatMap(entry => entry.tags))].sort(),
-    tagFilter, onTagFilter: setTagFilter,
+    tagFilter, onTagFilter: (tag: string) => replaceRoute({ tag }),
     onRetryLoad: () => { if (!writing.current) setReloadKey(key => key + 1) },
     editor, onStartEdit: startEdit, onDraftChange: changeDraft, onSave: save,
     onCancelEdit: () => { if (!writing.current) { setEditor(null); setError('') } },
@@ -144,23 +157,10 @@ export function useMistakes(api: MistakesApi) {
       if (editor) changeDraft({ topicIds: [...new Set([...editor.draft.topicIds, ...suggestions.map(t => t.id)])] })
     },
     onSetTopics: (ids: string[]) => changeDraft({ topicIds: [...new Set(ids)] }),
-    MathText, answerIds: answers,
-    onToggleAnswer: (id: string) => setAnswers(current => current.includes(id)
-      ? current.filter(item => item !== id) : [...current, id]),
+    MathText,
     onSetReviewed: (id: string, reviewed: boolean) => write(async () => {
       replace(await api.update(id, { status: reviewed ? 'reviewed' : 'pending' }))
     }),
     onDelete: remove,
-    redo, redoMistake: redo ? entries?.find(item => item.id === redo.id) : undefined,
-    onStartRedo: (id: string) => {
-      if (!writing.current && entries?.some(item => item.id === id)) {
-        setError('')
-        setRedo({ id, scratch: '', revealed: false })
-      }
-    },
-    onScratchChange: (scratch: string) => setRedo(current => current && { ...current, scratch }),
-    onRevealRedo: () => setRedo(current => current && { ...current, revealed: true }),
-    onKeep: () => { if (!writing.current) { setRedo(null); setError('') } },
-    onFinishRedoDelete: () => { if (redo?.revealed) return remove(redo.id) },
   }
 }
