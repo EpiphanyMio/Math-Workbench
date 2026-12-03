@@ -7,11 +7,10 @@ export type PlotFields = {
 }
 
 export type PlotViewProps = {
-  isDemoMode: boolean
   fields: Readonly<PlotFields>
   loading: boolean
   error: string
-  result?: PlotResult
+  result?: PlotResult & { xMin: number; xMax: number; imageUrl?: string }
   onFieldChange: (field: keyof PlotFields, value: string) => void
   onSample: () => void
 }

@@ -17,18 +17,22 @@ Plotly 通过 Kaleido 导出 PNG，需要 Chrome 或 Chromium。系统没有可�
 
 | 字段 | 类型 | 约束 |
 | --- | --- | --- |
-| `expression` | 字符串 | 必填，1–512 个字符，以 `x` 为变量 |
+| `expression` | LaTeX 字符串 | 必填，1–512 个字符，以 `x` 为变量 |
 | `xMin` | 数值 | 必填，有限数值，且小于 `xMax` |
 | `xMax` | 数值 | 必填，有限数值 |
 | `sampleCount` | 整数 | 必填，2–2000，采样包含区间两端 |
 
-表达式支持括号、科学计数法、常数 `pi` 和 `e`、运算符 `+`、`-`、`*`、`/`、`^`（也可用 `**`）。乘法须写成 `2*x`。支持的单参数函数包括 `sin`、`cos`、`tan`、`asin`、`acos`、`atan`、`sqrt`、`abs`、`exp`、`log`、`ln` 和 `log10`。三角函数使用弧度，`log` 和 `ln` 表示自然对数。
+传入公式主体，例如 `\frac{1}{x}` 或 `\sin\left(\pi x\right)`。接口支持常用 LaTeX 子集，包括分数 `\frac{a}{b}`（也支持 `\dfrac`、`\tfrac`）、平方根 `\sqrt{x}`、次方 `x^{2}`、括号、常数 `\pi` 和 `e`、科学计数法、四则运算及隐式乘法（如 `2x`）。可用 `\cdot`、`\times` 和 `\div` 表示乘除。
+
+支持单参数函数 `\sin`、`\cos`、`\tan`、`\arcsin`、`\arccos`、`\arctan`、`\abs`、`\exp`、`\log` 和 `\ln`。三角函数使用弧度，`\log` 和 `\ln` 表示自然对数。函数参数建议用括号，例如 `\sin(x)`，平方写作 `(\sin(x))^{2}`。原有的 `sin(x)`、`log10(x)`、`1/x` 等写法也可用。
+
+直接编辑 JSON 时须将 LaTeX 反斜杠写成两个。JavaScript 中可用 `String.raw` 保存原始公式，再交给 `JSON.stringify` 转义。
 
 **请求示例**
 
 ```json
 {
-  "expression": "1/x",
+  "expression": "\\frac{1}{x}",
   "xMin": -2,
   "xMax": 2,
   "sampleCount": 5
@@ -39,7 +43,7 @@ Plotly 通过 Kaleido 导出 PNG，需要 Chrome 或 Chromium。系统没有可�
 
 ```json
 {
-  "expression": "1/x",
+  "expression": "\\frac{1}{x}",
   "segments": [
     [{"x": -2, "y": -0.5}, {"x": -1, "y": -1}],
     [{"x": 1, "y": 1}, {"x": 2, "y": 0.5}]
@@ -54,7 +58,7 @@ Plotly 通过 Kaleido 导出 PNG，需要 Chrome 或 Chromium。系统没有可�
 `POST /api/v1/plot/render` 接收必填的 `segments`，可以直接使用采样响应中的该字段，也可以传入自己的坐标。
 
 - 每段是由 `{"x": 数值, "y": 数值}` 组成的非空数组，全部段合计最多 2000 个点。坐标须为有限数值，绝对值不得超过 `1e100`。
-- Plotly 按输入顺序连接同一段的点。段之间留空，单点段显示为圆点。传入 `"segments": []` 会生成空坐标图。
+- Plotly 按输入顺序连接同一段的点。段之间留空，单点段显示为圆点。传入 `"segments": []` 会生成空坐标图。PNG 使用透明背景、白色曲线和圆点，以及适合深色页面的浅色坐标轴和刻度。
 
 **请求示例**
 
@@ -92,7 +96,7 @@ const sampleResponse = await fetch('/api/v1/plot/sample', {
   method: 'POST',
   headers,
   body: JSON.stringify({
-    expression: '1/x',
+    expression: String.raw`\frac{1}{x}`,
     xMin: -2,
     xMax: 2,
     sampleCount: 5,

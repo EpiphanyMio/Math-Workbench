@@ -1,25 +1,9 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import styles from './App.module.css'
-import ui from './ui.module.css'
+
+const GhostFibers = lazy(() => import('./components/GhostFibers'))
 
 type NavigationItem = { id: string; label: string }
-type ModuleLink = NavigationItem & { description: string }
-
-export function HomeView({ modules }: { modules: readonly ModuleLink[] }) {
-  return (
-    <section aria-labelledby="home-title">
-      <h1 id="home-title" className={ui.title}>数学分析学习工作台</h1>
-      <div className={styles.moduleList}>
-        {modules.map(({ id, label, description }) => (
-          <a className={`${ui.panel} ${styles.moduleLink}`} key={id} href={`#${id}`}>
-            <strong>{label}</strong>
-            <span>{description}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 type AppViewProps = {
   page: string
@@ -30,7 +14,22 @@ type AppViewProps = {
 
 export function AppView({ page, navigation, isDemoMode, children }: AppViewProps) {
   return (
-    <>
+    <div className={styles.app}>
+      <div className={styles.backdrop} aria-hidden="true">
+        <Suspense fallback={null}>
+          <GhostFibers
+            glowColor="#8b5cf6"
+            layers={3}
+            twist={1.2}
+            threads={72}
+            fiberStyle="dots"
+            depthOfField={0.85}
+            hoverEffect="focus"
+            intro
+            mouseInteraction
+          />
+        </Suspense>
+      </div>
       <a className={styles.skipLink} href="#main-content" onClick={(event) => {
         event.preventDefault()
         document.getElementById('main-content')?.focus()
@@ -47,6 +46,6 @@ export function AppView({ page, navigation, isDemoMode, children }: AppViewProps
         </div>
       </header>
       <main className={styles.main} id="main-content" tabIndex={-1}>{children}</main>
-    </>
+    </div>
   )
 }

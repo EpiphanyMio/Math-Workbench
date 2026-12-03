@@ -8,13 +8,13 @@
 
 ## 函数绘图
 
-`POST /api/v1/plot/sample` 接收表达式、横轴范围及期望的采样数。表达式以 `x` 为变量。支持的函数和运算符由绘图模块实现，并在其输入提示中列出。
+`POST /api/v1/plot/sample` 接收以 `x` 为变量的 LaTeX 表达式、横轴范围和采样数。支持的语法见 [函数绘图 API](../backend/docs/plot.md)。
 
 请求示例
 
 ```json
 {
-  "expression": "sin(x)",
+  "expression": "\\sin(x)",
   "xMin": -6,
   "xMax": 6,
   "sampleCount": 201
@@ -27,7 +27,7 @@
 
 ```json
 {
-  "expression": "sin(x)",
+  "expression": "\\sin(x)",
   "segments": [[{"x": 0, "y": 0}, {"x": 1, "y": 0.8414709848}]]
 }
 ```
