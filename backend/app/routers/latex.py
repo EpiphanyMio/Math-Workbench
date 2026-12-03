@@ -1,17 +1,19 @@
 import re
 
 
-TOKEN = re.compile(
-    r"\\[A-Za-z]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
-    r"|(?:asin|acos|atan|sin|cos|tan|sqrt|abs|exp|log10|log|ln|pi|x|e)(?![A-Za-z_])"
-    r"|\*\*|[{}()+*/^-]|[ \t]+"
-)
 FUNCTION_NAMES = {
     "sin", "cos", "tan", "asin", "acos", "atan",
     "sqrt", "abs", "exp", "log", "ln", "log10",
 }
 COMMANDS = {"\\pi": "pi", "\\cdot": "*", "\\times": "*", "\\div": "/"}
 FUNCTION_ALIASES = {"arcsin": "asin", "arccos": "acos", "arctan": "atan"}
+FUNCTION_PATTERN = "|".join(sorted(FUNCTION_NAMES | FUNCTION_ALIASES.keys(), key=lambda name: (-len(name), name)))
+TOKEN = re.compile(
+    rf"(?:\\)?(?:{FUNCTION_PATTERN})(?=[ \t]*x(?![A-Za-z0-9_]))"
+    r"|\\[A-Za-z]+|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
+    rf"|(?:{FUNCTION_PATTERN}|pi|x|e)(?![A-Za-z_])"
+    r"|\*\*|[{}()+*/^-]|[ \t]+"
+)
 
 
 def normalize_latex(expression: str) -> str:
@@ -66,15 +68,17 @@ class LatexTokens:
             numerator = self.group("{")
             denominator = self.group("{")
             return f"({numerator}/{denominator})"
-        if token == "\\sqrt":
+        if token == "\\sqrt" and self.peek() != "x":
             return "sqrt" + self.group("{")
         name = token.removeprefix("\\")
         name = FUNCTION_ALIASES.get(name, name)
         if name in FUNCTION_NAMES:
             if self.peek() in ("(", "{"):
                 return name + self.group(self.peek())
-            if not token.startswith("\\") or not self.is_atom(self.peek()):
-                raise ValueError("函数缺少参数，例如 \\sin(x)。")
+            if not self.is_atom(self.peek()):
+                raise ValueError("函数缺少参数，例如 sinx 或 sin(x+1)。")
+            if self.peek() != "x" and not token.startswith("\\"):
+                raise ValueError("复合参数请使用括号，例如 sin(2x)。")
             argument = self.atom()
             if self.peek() in ("^", "**"):
                 self.take()
@@ -111,4 +115,6 @@ class LatexTokens:
             previous_atom = True
         if closing and self.take() != closing:
             raise ValueError("表达式括号不匹配。")
+        if closing and not parts:
+            raise ValueError("括号内缺少表达式。")
         return " ".join(parts)

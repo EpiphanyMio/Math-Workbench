@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { isDemoMode, workbenchApi } from './api'
 import { PlotPage } from './features/plot'
 import { KnowledgePage } from './features/knowledge'
@@ -14,18 +15,56 @@ const modules = [
 
 const navigation = [{ id: 'home', label: '总览' }, ...modules] as const
 
-function subscribe(callback: () => void) {
-  window.addEventListener('hashchange', callback)
-  return () => window.removeEventListener('hashchange', callback)
-}
-
 const getHash = () => window.location.hash.slice(1)
 
+function getPage(hash: string) {
+  const path = hash.split('?')[0]
+  return navigation.find((item) => item.id === path)?.id ?? 'home'
+}
+
 export function App() {
-  const hash = useSyncExternalStore(subscribe, getHash)
-  const [path, query] = hash.split('?')
-  const page = navigation.find(item => item.id === path)?.id ?? 'home'
-  const topicId = new URLSearchParams(query).get('topic')
+  const [hash, setHash] = useState(getHash)
+  const page = getPage(hash)
+  const topicId = new URLSearchParams(hash.split('?')[1]).get('topic')
+
+  useEffect(() => {
+    let displayedPage = getPage(getHash())
+    let waitingForSnapshot = false
+    setHash(getHash())
+
+    function updatePage() {
+      if (waitingForSnapshot) return
+      const nextHash = getHash()
+      if (getPage(nextHash) === displayedPage) { setHash(nextHash); return }
+
+      function commitPage() {
+        const main = document.getElementById('main-content')
+        const previousFocus = document.activeElement
+        const focusWasInPage = main?.contains(previousFocus)
+
+        waitingForSnapshot = false
+        const latest = getHash()
+        displayedPage = getPage(latest)
+        flushSync(() => setHash(latest))
+
+        if (focusWasInPage && !previousFocus?.isConnected) {
+          main?.focus({ preventScroll: true })
+        }
+      }
+
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        commitPage()
+        return
+      }
+
+      waitingForSnapshot = true
+      document.startViewTransition(commitPage)
+    }
+
+    window.addEventListener('hashchange', updatePage)
+    return () => window.removeEventListener('hashchange', updatePage)
+  }, [])
+
   const pages = {
     home: <HomeView modules={modules} />,
     plot: <PlotPage api={workbenchApi.plot} />,

@@ -24,7 +24,7 @@ Plotly 通过 Kaleido 导出 PNG，需要 Chrome 或 Chromium。系统没有可�
 
 传入公式主体，例如 `\frac{1}{x}` 或 `\sin\left(\pi x\right)`。接口支持常用 LaTeX 子集，包括分数 `\frac{a}{b}`（也支持 `\dfrac`、`\tfrac`）、平方根 `\sqrt{x}`、次方 `x^{2}`、括号、常数 `\pi` 和 `e`、科学计数法、四则运算及隐式乘法（如 `2x`）。可用 `\cdot`、`\times` 和 `\div` 表示乘除。
 
-支持单参数函数 `\sin`、`\cos`、`\tan`、`\arcsin`、`\arccos`、`\arctan`、`\abs`、`\exp`、`\log` 和 `\ln`。三角函数使用弧度，`\log` 和 `\ln` 表示自然对数。函数参数建议用括号，例如 `\sin(x)`，平方写作 `(\sin(x))^{2}`。原有的 `sin(x)`、`log10(x)`、`1/x` 等写法也可用。
+支持单参数函数 `\sin`、`\cos`、`\tan`、`\arcsin`、`\arccos`、`\arctan`、`\abs`、`\exp`、`\log` 和 `\ln`。三角函数使用弧度，`\log` 和 `\ln` 表示自然对数。参数是 `x` 时可写成 `sinx`、`sin x` 或 `\sin(x)`。复合参数用括号，例如 `sin(2x)` 或 `sin(x+1)`。`sinx^2` 等同于 `sin(x^2)`，正弦值的平方写作 `(sinx)^2`。`log10(x)`、`1/x` 等写法也可用。
 
 直接编辑 JSON 时须将 LaTeX 反斜杠写成两个。JavaScript 中可用 `String.raw` 保存原始公式，再交给 `JSON.stringify` 转义。
 

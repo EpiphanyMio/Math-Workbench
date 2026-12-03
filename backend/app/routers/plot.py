@@ -196,12 +196,12 @@ def render_plot(payload: RenderRequest) -> RenderResult:
         template="plotly_white", showlegend=False,
         paper_bgcolor="rgba(0, 0, 0, 0)", plot_bgcolor="rgba(0, 0, 0, 0)",
         margin={"l": 48, "r": 28, "t": 24, "b": 48},
-        font={"color": "#eee5ff", "size": 13},
+        font={"color": "#dedede", "size": 13},
         xaxis_title="x", yaxis_title="y",
     )
     axes = {
-        "showline": False, "gridcolor": "rgba(225, 205, 255, 0.16)",
-        "zeroline": True, "zerolinecolor": "rgba(225, 205, 255, 0.6)", "zerolinewidth": 2,
+        "showline": False, "gridcolor": "rgba(210, 210, 210, 0.16)",
+        "zeroline": True, "zerolinecolor": "rgba(210, 210, 210, 0.6)", "zerolinewidth": 2,
         "rangemode": "tozero",
     }
     figure.update_xaxes(**axes)

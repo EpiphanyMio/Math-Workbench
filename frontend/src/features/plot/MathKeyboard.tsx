@@ -1,12 +1,20 @@
 import { useState } from 'react'
 import styles from './view.module.css'
 
-type Key = { label: string; text: string; select?: [number, number]; description?: string }
+type Key = { label: string; text: string; select?: [number, number]; description?: string; wrap?: (argument: string) => string }
 const literal = (label: string, text = label): Key => ({ label, text })
 
 function template(label: string, text: string, description: string): Key {
   const start = text.indexOf('□')
   return { label, text, select: [start, start + 1], description }
+}
+
+function functionKey(label: string, name: string, description: string): Key {
+  const text = name + 'x'
+  return {
+    label: label + ' x', text, description,
+    wrap: (argument) => argument.trim() === 'x' ? text : name + '(' + argument + ')',
+  }
 }
 
 const numbers = [
@@ -16,9 +24,9 @@ const numbers = [
 ]
 
 const functions = [
-  [template('sin', '\\sin(□)', '正弦'), template('cos', '\\cos(□)', '余弦'), template('tan', '\\tan(□)', '正切')],
-  [template('sin⁻¹', '\\arcsin(□)', '反正弦'), template('cos⁻¹', '\\arccos(□)', '反余弦'), template('tan⁻¹', '\\arctan(□)', '反正切')],
-  [template('ln', '\\ln(□)', '自然对数'), template('log₁₀', 'log10(□)', '常用对数'), template('eⁿ', '\\exp(□)', '指数函数')],
+  [functionKey('sin', 'sin', '正弦'), functionKey('cos', 'cos', '余弦'), functionKey('tan', 'tan', '正切')],
+  [functionKey('arcsin', 'arcsin', '反正弦'), functionKey('arccos', 'arccos', '反余弦'), functionKey('arctan', 'arctan', '反正切')],
+  [functionKey('ln', 'ln', '自然对数'), functionKey('log₁₀', 'log10', '常用对数'), functionKey('exp', 'exp', '指数函数')],
 ]
 
 const layouts = {
@@ -33,10 +41,11 @@ const layouts = {
 
 type Edit = 'left' | 'right' | 'backspace' | 'clear'
 
-export function MathKeyboard({ onInsert, onEdit, loading }: {
-  onInsert: (text: string, select?: [number, number]) => void
+export function MathKeyboard({ onInsert, onEdit, onCommit, onClose }: {
+  onInsert: (text: string, select?: [number, number], wrap?: (argument: string) => string) => void
   onEdit: (action: Edit) => void
-  loading: boolean
+  onCommit: () => void
+  onClose: () => void
 }) {
   const [layout, setLayout] = useState<keyof typeof layouts>('123')
   return (
@@ -51,11 +60,12 @@ export function MathKeyboard({ onInsert, onEdit, loading }: {
           </button>
         ))}
         <button type="button" className={styles.clearKey} onClick={() => onEdit('clear')}>清空</button>
+        <button type="button" className={styles.closeKey} onClick={onClose} aria-label="收起数学键盘" title="收起数学键盘">×</button>
       </div>
       {layouts[layout].map((row, index) => (
         <div className={styles.keyRow} key={index}>
-          {row.map(({ label, text, select, description }) => (
-            <button key={label} type="button" aria-label={description} onClick={() => onInsert(text, select)}>
+          {row.map(({ label, text, select, description, wrap }) => (
+            <button key={label} type="button" aria-label={description} onClick={() => onInsert(text, select, wrap)}>
               {label}
             </button>
           ))}
@@ -67,7 +77,7 @@ export function MathKeyboard({ onInsert, onEdit, loading }: {
         <button type="button" className={styles.actionKey} aria-label="向左移动光标" onClick={() => onEdit('left')}>‹</button>
         <button type="button" className={styles.actionKey} aria-label="向右移动光标" onClick={() => onEdit('right')}>›</button>
         <button type="button" className={styles.actionKey} aria-label="删除" onClick={() => onEdit('backspace')}>⌫</button>
-        <button type="submit" className={styles.actionKey} aria-label="生成图像" disabled={loading}>↵</button>
+        <button type="button" className={styles.actionKey} aria-label="绘制当前函数" onClick={onCommit}>↵</button>
       </div>
     </div>
   )
